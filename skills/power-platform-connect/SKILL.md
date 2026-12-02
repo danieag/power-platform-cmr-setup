@@ -157,6 +157,7 @@ Use the following wording/help when a detail is missing:
 | Sign-in email | "Which work or school email address do you use to sign in to that Microsoft organization? For example, `alex@example.com`." Explain **UPN = sign-in username**, usually the work email address, but use the actual Microsoft sign-in name if their mailbox address differs. Never ask for a password. |
 | Connection nickname | "What short name would you like to give this saved connection? For example, `my-demo-environment`." Explain that this **alias** is a local label so the agent can find the right saved setup later; it does **not** create or rename a Power Platform environment. Use lowercase letters, digits and hyphens, start with a letter, and keep it at most 30 characters. Suggest an alias and ask for confirmation rather than making it look like an ID the user must find. |
 | Tools to connect | "Which tools would you like to connect?" Explain the selected choices: **PAC CLI** for Power Platform development/deployment; **Dataverse CLI** for Dataverse commands and its MCP proxy; **Azure CLI** for Azure-dependent plugin workflows; **Dataverse MCP** for Dataverse tools in chat; **Copilot Studio MCP** for Copilot Studio tools in chat. Do not silently select everything or label a choice "install via npm" before checking whether it is missing. |
+| Sign-in method *(only when a new sign-in is needed)* | "How would you like to sign in to your Microsoft work account?" Offer **(1) Browser / Windows sign-in (OAuth — recommended):** opens your browser or Windows account picker so you can click your work account—works with corporate Conditional Access policies that block device codes; and **(2) Device code (`microsoft.com/devicelogin`):** displays a short one-time code to paste into a specific browser/Edge profile (useful if you juggle multiple tenant profiles and your organization permits device codes). Ask **once** right before the first needed CLI login (skip if existing sessions already work) and reuse that choice across `pac`, `dataverse`, and `az`. |
 
 **Tenant ID is not Subscription ID.** An Azure subscription organizes/bills
 Azure resources and has a different ID. Do not ask for a subscription ID during
@@ -458,6 +459,46 @@ Run the selected tools under the **same local Windows user**. Respect existing
 settings; inspect their effect and ask before changing a binding. Do not
 permanently alter global environment variables or browser profiles.
 
+### Choose the sign-in method before the first interactive login
+
+If the selected CLIs already have working, matching profiles/sessions, **skip**
+this question—no new sign-in is needed. Otherwise, right before the **first**
+interactive sign-in (including an initial PAC sign-in needed for Step 1
+discovery), ask the user once how they want to sign in and reuse that choice
+across `pac`, `dataverse`, and `az` for the rest of the session:
+
+1. **Interactive browser / Windows sign-in (OAuth — recommended default):**
+   - Run the standard interactive commands (`pac auth create`,
+     `dataverse auth create`, `az login --tenant ... --allow-no-subscriptions`)
+     and **do not** pass `--deviceCode` or `--use-device-code`.
+   - Satisfies enterprise Entra Conditional Access policies that block device
+     code flow and works smoothly when the user's corporate work account is
+     already signed in on Windows / Microsoft Edge.
+   - **Background-window heads-up:** right before starting each interactive
+     sign-in command, tell the user that a Microsoft sign-in window or browser
+     tab will open—and if they do not see it immediately, check **Microsoft
+     Edge** or their Windows taskbar (`Alt+Tab`) and select their work account.
+     Wait patiently for completion rather than cancelling or retrying too early.
+   - **Manual PowerShell fallback:** if the agent terminal cannot surface the
+     browser/WAM sign-in dialog (for example in a headless session or after a
+     confirmed timeout), do **not** silently switch to `--deviceCode` or
+     `--use-device-code`. Instead, give the user the exact command to run in
+     their own PowerShell window—including setting `$env:AZURE_CONFIG_DIR` for
+     `az login`—and once they confirm sign-in completed, run the normal
+     read-only verification and save the binding.
+2. **Device code (only when explicitly chosen and allowed by tenant policy):**
+   - Use `--deviceCode` (`pac` / `dataverse`, when supported by the installed
+     version) or `--use-device-code` (`az`). Useful when the user keeps
+     separate browser/Edge profiles for multiple tenants and their organization
+     permits device code flow.
+   - **Conditional Access recovery:** if device-code sign-in fails with a
+     Conditional Access or blocked-flow error (for example `AADSTS53003`,
+     `AADSTS50005`, or an error stating device code flow is blocked by policy),
+     explain in plain language that their organization blocks device-code
+     sign-in, stop retrying device code, and offer to switch immediately to
+     **Interactive browser / Windows sign-in (OAuth)** (or give them the exact
+     command to run in their own PowerShell window).
+
 ### Azure CLI, only when selected
 
 For **every** Azure command, set the connection's `AZURE_CONFIG_DIR` in that
@@ -481,7 +522,8 @@ If the directory is already authenticated to another identity, stop; do not
 clear it or silently use that account.
 
 Only if sign-in is missing or renewal is genuinely required and the user has
-approved that sign-in, run in the **same scoped directory**:
+approved that sign-in, run in the **same scoped directory** using the chosen
+sign-in method (defaulting to standard interactive browser / Windows WAM OAuth):
 
 ```powershell
 az login --tenant $connection.tenantId --allow-no-subscriptions
@@ -490,9 +532,13 @@ az login --tenant $connection.tenantId --allow-no-subscriptions
 The user completes MFA. Recheck the tenant/account afterward. Azure
 subscriptions are not required merely to authenticate to a Power Platform
 tenant; selecting/managing subscriptions is a separate task.
-Default Windows broker SSO can reduce prompts. A permitted device-code
-alternative is `az login --tenant $connection.tenantId --allow-no-subscriptions
---use-device-code`; it is not an MFA/policy bypass.
+Default Windows broker (WAM) SSO or interactive browser login works with
+Conditional Access policies that block device code flow. Add
+`--use-device-code` **only** when the user explicitly chose device code and
+their tenant permits it; it is not an MFA/policy bypass. If the agent shell
+cannot open the interactive sign-in window, give the user the exact scoped
+command (`$env:AZURE_CONFIG_DIR = '<azureConfigDir>'; az login --tenant '<tenantId>' --allow-no-subscriptions`)
+to run in their own PowerShell window, then verify in the scoped check above.
 
 Never open an authentication URL in an arbitrary browser/profile: use the
 user-confirmed Microsoft Edge profile, or the approved OS broker. If the
@@ -531,7 +577,8 @@ and recheck identity immediately before later environment operations; never
 assume a prior chat's active profile is still selected.
 
 Only if a required profile is missing/expired and its sign-in is approved,
-use `dv-connect`'s current user-auth flow. A typical new-profile sequence is:
+use `dv-connect`'s current user-auth flow. By default (when the user chose
+interactive browser / Windows OAuth), run without `--deviceCode`:
 
 ```powershell
 dataverse auth create --name $connection.alias --environment $connection.environmentUrl
@@ -540,25 +587,32 @@ pac auth create --name $connection.alias --environment $connection.environmentUr
 
 Check name collisions before creating either profile. If the alias already
 names a different binding, stop and agree a new name instead of replacing it.
-Use `--deviceCode` only when appropriate, supported by the installed version,
-allowed by tenant policy, and agreed with the user. PAC uses its own auth
-client/cache: a separate initial prompt can be expected. Do not blindly choose
-PAC's `--managedIdentity` mode to make it appear to share an Azure login; using
-that supported credential-chain mode is a separate, explicitly verified choice.
+Note that `pac auth create` can also replace an existing profile that has the
+same account and environment URL, so reuse matching existing profiles instead
+of creating duplicates. Pass `--deviceCode` **only** when the user explicitly
+chose device-code sign-in, the installed version supports it, and tenant policy
+permits it. PAC uses its own auth client/cache: a separate initial prompt can
+be expected. Do not blindly choose PAC's `--managedIdentity` mode to make it
+appear to share an Azure login; using that supported credential-chain mode is a
+separate, explicitly verified choice.
 
-**CRITICAL device-code UX rule (`pac`, `dataverse`, and `az`):** whenever any
-device-code sign-in runs, **read the shell output first to extract the exact
-one-time code**—never tell the user *"enter the code shown in the tool output
-above"* (terminal blocks are often collapsed or easy to miss!). In your chat
-message and `ask_user` confirmation question, **always display the extracted
-device code in bold** (for example **`**ABCD12345**`**) together with the
-clickable markdown hyperlink **`[Sign in to your account](https://login.microsoftonline.com/common/oauth2/deviceauth)`**
+**Device-code UX rule (only when device-code sign-in is chosen for `pac`,
+`dataverse`, or `az`):** whenever a device-code sign-in runs, **read the shell
+output first to extract the exact one-time code**—never tell the user *"enter
+the code shown in the tool output above"* (terminal blocks are often collapsed
+or easy to miss!). In your chat message and `ask_user` confirmation question,
+**always display the extracted device code in bold** (for example
+**`**ABCD12345**`**) together with the clickable markdown hyperlink
+**`[Sign in to your account](https://login.microsoftonline.com/common/oauth2/deviceauth)`**
 so the user can copy the bold code and click the sign-in link right inside the
 prompt card.
 
-On failure, distinguish identity/MFA/consent, wrong profile, permissions, proxy,
-TLS, timeout, and native-runtime errors. A network failure is not a reason to
-log out working profiles or keep repeating device-code login.
+On failure, distinguish Conditional Access / blocked device-code flow,
+identity/MFA/consent, wrong profile, permissions, proxy, TLS, timeout, and
+native-runtime errors. If Conditional Access blocks device code flow, offer to
+switch to interactive browser / Windows OAuth rather than retrying device code.
+A network failure is not a reason to log out working profiles or keep repeating
+sign-in.
 
 ## 5. Register Dataverse MCP to reuse the supported session
 

@@ -199,8 +199,14 @@ Once Step 3 is complete:
    - Check **Customize > Installed** (under **Skills**) and toggle
      `power-platform-connect`, `power-platform-router`, and plugin skills **on**
      if any appear switched off.
-   - During any device-code sign-in in Step 4, always extract the code from
+   - Before the first CLI sign-in in Step 4 (skip if existing sessions already
+     work), ask the user once to choose **Interactive browser / Windows sign-in
+     (OAuth — recommended, works with Conditional Access policies that block
+     device codes)** or **Device code**. During interactive browser sign-in,
+     remind them to check Microsoft Edge / their taskbar (`Alt+Tab`) if the
+     window opens behind the app (or give them the exact command—including
+     `$env:AZURE_CONFIG_DIR` for `az login`—to run in their own PowerShell
+     window). Whenever device-code sign-in is chosen, extract the code from
      terminal output and display it **in bold** (`**CODE**`) with
      `[Sign in to your account](https://login.microsoftonline.com/common/oauth2/deviceauth)`
-
      directly inside the `ask_user` prompt.

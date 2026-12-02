@@ -727,6 +727,16 @@ technical six-field form followed by speculative installation consent:
   the lowercase/hyphen/30-character rules and propose a friendly default.
 - **Tools to connect:** describe each requested CLI/MCP in plain language.
   Checking a tool is not advance approval to install an unchecked dependency.
+- **Sign-in method *(only when a new CLI login is needed)*:** ask once before
+  the first interactive sign-in whether to use **interactive browser / Windows
+  WAM OAuth** (recommended default—works with enterprise Conditional Access
+  policies that block device-code flow) or **device code** (for multi-profile
+  workflows where tenant policy allows it). Reuse that choice across PAC,
+  Dataverse CLI, and Azure CLI; warn the user to check Microsoft Edge / their
+  taskbar (`Alt+Tab`) for interactive sign-in windows, provide the exact
+  copy-paste PowerShell command (including `AZURE_CONFIG_DIR` for `az login`)
+  if the agent shell cannot surface a sign-in window, and switch cleanly to
+  interactive OAuth if Conditional Access blocks a chosen device-code attempt.
 
 ### Discovery and multiple persistent connections
 
