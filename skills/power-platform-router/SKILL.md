@@ -178,9 +178,19 @@ Use only the surfaces installed and recorded on **Environment X**'s binding:
        `<server-id>` is connected to **`<Alias>`**—use it and save this mapping
        to `<Alias>.json`?"*).
      - If it is a switchable server (like `copilot-studio` or `flowagent`) or
-       multiple candidate MCPs exist, let the user confirm switching/choosing it
-       for `<Alias>` and offer to save `"<label>": "<server-id>"` into
-       `<Alias>.json`'s `mcpServers` map so future runs are automatic.
+       multiple candidate MCPs exist, check that its signed-in account/tenant
+       matches `$target` first:
+       - If it matches `$target`, let the user confirm switching/choosing it
+         for `<Alias>` and offer to save `"<label>": "<server-id>"` into
+         `<Alias>.json`'s `mcpServers` map so future runs are automatic.
+       - If the default `flowagent` reports no Azure profile or a different
+         account/tenant because `$target.AzureConfigDir` is an isolated
+         directory (not `%USERPROFILE%\.azure`), do **not** use that mismatched
+         server; offer to register a dedicated `flowagent-<Alias>` entry
+         pointing to the installed `power-automate` plugin's `server\mcp.mjs`
+         with `env.AZURE_CONFIG_DIR = $target.AzureConfigDir` and
+         `env.PA_LOGIN_HINT = $target.Account` and link
+         `"flowagent": "flowagent-<Alias>"` in `<Alias>.json`.
 - **Power Apps Code Apps (`create-code-app` / `pa` CLI):** supply the confirmed
   `EnvironmentId` and `EnvironmentUrl` from the binding record directly into
   `power.config.json` / `pa` commands so `create-code-app` does not prompt the

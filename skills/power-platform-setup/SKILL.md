@@ -180,9 +180,17 @@ Once Step 3 is complete:
    [`skills/power-platform-connect/SKILL.md`](../power-platform-connect/SKILL.md)**
    end to end—never improvise a bare `pac auth create` one-liner:
    - Connect **PAC CLI** (`pac`) when installed and used by their plugins.
-   - Connect **Azure CLI** (`az` with tenant-isolated `AZURE_CONFIG_DIR`) when
-     installed and used by their plugins (`model-apps`, `power-pages`,
+   - Connect **Azure CLI** (`az`—reusing `%USERPROFILE%\.azure` when empty or
+     matching the primary tenant so bundled FlowAgent inherits it automatically,
+     or isolating additional tenants in `%LOCALAPPDATA%\PowerPlatformSetup\azure\<alias>`)
+     when installed and used by their plugins (`model-apps`, `power-pages`,
      `power-automate`, `process-intelligence`, `pcf`, `mobile-app`, `dataverse`).
+   - Check whether the **`power-automate` plugin** (`flowagent` MCP) is
+     installed: if visible, run approved read-only `whoami`/`doctor` and offer
+     to link `"flowagent"` into `<alias>.json` (or register `flowagent-<alias>`
+     with `AZURE_CONFIG_DIR` + `PA_LOGIN_HINT` when using an isolated
+     multi-tenant Azure directory)—do not stop right after Copilot Studio MCP
+     without checking FlowAgent.
    - Check whether the **`dataverse` plugin** is installed: if installed,
      proactively offer **Dataverse MCP** (defaulting to **Direct HTTP**
      `<environmentUrl>/api/mcp` on GitHub Copilot hosts so no

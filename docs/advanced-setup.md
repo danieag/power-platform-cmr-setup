@@ -826,10 +826,11 @@ The skill coordinates the existing tools, not a new authentication service:
 
 | Surface | Reuse strategy |
 |---|---|
-| Azure CLI, when selected | Reuse an approved cache directory for the expected tenant/account, or create a dedicated local directory after approval. Scope `AZURE_CONFIG_DIR` for each process rather than changing the default account for every tool. |
+| Azure CLI, when selected | Reuse `%USERPROFILE%\.azure` when it already matches the confirmed tenant/account or is empty on a fresh/single-tenant PC (so the `power-automate` plugin's bundled `flowagent` MCP inherits it automatically). Isolate additional tenants in a dedicated `%LOCALAPPDATA%\PowerPlatformSetup\azure\<alias>` directory, and always scope `AZURE_CONFIG_DIR` per process in shell commands rather than changing global environment variables. |
 | PAC CLI | Reuse a matching named profile. It has its own authentication client/cache; an initial PAC sign-in may still be necessary. |
 | Dataverse CLI *(optional on Copilot)* | Reuse a matching saved profile when explicitly selected or required for Claude Code's stdio proxy. Not required for Direct HTTP Dataverse MCP on GitHub Copilot. |
 | Dataverse MCP | On **GitHub Copilot** (desktop, CLI, VS Code), default to **Direct HTTP** (`<environmentUrl>/api/mcp`) using the host's native OAuth sign-in and Microsoft's built-in GitHub Copilot client (`aebc6443-...`). On **Claude Code** (or when explicitly chosen for shared CLI/Python cache reuse), configure the installed official `@microsoft/dataverse` stdio proxy with an explicit environment URL. |
+| Power Automate FlowAgent MCP, when installed | Bundled offline with the `power-automate` plugin (`server\mcp.mjs`). Verify identity & Flow token access via read-only `whoami`/`doctor` and link `"flowagent": "flowagent"` in `<alias>.json` when using `%USERPROFILE%\.azure`, or register a dedicated `flowagent-<alias>` entry with `AZURE_CONFIG_DIR` + `PA_LOGIN_HINT` for an isolated multi-tenant Azure directory (`power-platform-router` passes `environmentId` to `set_current_env` per session). |
 | Copilot Studio MCP, when selected | Reuse its registered server and supported sign-in flow. The current package documents OS-protected persistence across chats; verify the installed version and actual reported persistence. |
 
 The agent first confirms the exact account, tenant, environment URL and

@@ -162,7 +162,7 @@ Use the following wording/help when a detail is missing:
 | Sign-in email | "Which work or school email address do you use to sign in to that environment? For example, `alex@example.com`." Explain **UPN = sign-in username**, usually the work email address, but use the actual Microsoft sign-in name if their mailbox address differs. Never ask for a password. |
 | Tenant ID *(auto-detected — do NOT ask up front)* | **Do not ask the user to look up a Tenant ID before signing in**—many makers do not have access to Microsoft Entra admin center. When PAC CLI is used, sign into PAC with the confirmed Environment URL and email first, then read **`Tenant Id`** automatically from **`pac auth who`** and show it to the user for quick confirmation (then pass that verified Tenant ID into `az login --tenant ...` and `<alias>.json`). When PAC is not used, either (a) with approval, read `login.microsoftonline.com/<tenantId>` from the unauthenticated `WWW-Authenticate` header of `<environmentUrl>/api/data/v9.2/` and confirm it, or (b) run approved interactive `az login --allow-no-subscriptions` and read `tenantId` from `az account show`. **Only as a fallback** (e.g. guest tenant without PAC, or if automatic detection fails) ask: *"What is the Tenant ID of the Microsoft organization that owns those environments? Find it in **Microsoft Entra admin center > Entra ID > Overview > Properties > Tenant ID** (after selecting the owning directory), or ask your IT admin."* Explain that Tenant ID (Directory ID, like `11111111-2222-3333-4444-555555555555`) is **not** an Azure Subscription ID, PPAC Environment ID, or Dataverse Organization ID. |
 | Connection nickname | "What short name would you like to give this saved connection? For example, `my-demo-environment`." Explain that this **alias** is a local label so the agent can find the right saved setup later; it does **not** create or rename a Power Platform environment. Use lowercase letters, digits and hyphens, start with a letter, and keep it at most 30 characters. Suggest an alias and ask for confirmation rather than making it look like an ID the user must find. |
-| Tools to connect | "Which tools would you like to connect?" Explain the selected choices: **PAC CLI** for Power Platform environment discovery, solutions, and deployment; **Azure CLI** for Azure-dependent plugin workflows; **Dataverse MCP** for Dataverse tables, schema, queries, and records directly in chat (on GitHub Copilot desktop/CLI/VS Code, connects directly over HTTP to `<environmentUrl>/api/mcp` with no separate Dataverse CLI install required); **Dataverse CLI** *(optional on Copilot; required for Claude Code MCP)* for headless `dataverse` commands, Python SDK cache sharing, or the stdio MCP proxy; **Copilot Studio MCP** for Copilot Studio tools in chat. Do not silently select everything or label a choice "install via npm" before checking whether it is missing. |
+| Tools to connect | "Which tools would you like to connect?" Explain the selected choices: **PAC CLI** for Power Platform environment discovery, solutions, and deployment; **Azure CLI** for Azure-dependent plugin workflows; **Dataverse MCP** for Dataverse tables, schema, queries, and records directly in chat (on GitHub Copilot desktop/CLI/VS Code, connects directly over HTTP to `<environmentUrl>/api/mcp` with no separate Dataverse CLI install required); **Dataverse CLI** *(optional on Copilot; required for Claude Code MCP)* for headless `dataverse` commands, Python SDK cache sharing, or the stdio MCP proxy; **Power Automate FlowAgent MCP** *(when the `power-automate` plugin is installed)* to build, run, and debug cloud flows using your Azure CLI sign-in; **Copilot Studio MCP** for Copilot Studio tools in chat. Do not silently select everything or label a choice "install via npm" before checking whether it is missing. |
 | Sign-in method *(only when a new sign-in is needed)* | "How would you like to sign in to your Microsoft work account?" Offer **(1) Browser / Windows sign-in (OAuth — recommended):** opens your browser or Windows account picker so you can click your work account—works with corporate Conditional Access policies that block device codes; and **(2) Device code (`microsoft.com/devicelogin`):** displays a short one-time code to paste into a specific browser/Edge profile (useful if you juggle multiple tenant profiles and your organization permits device codes). Ask **once** right before the first needed CLI login (skip if existing sessions already work) and reuse that choice across `pac`, `dataverse`, and `az`. |
 
 **Tenant ID is not Subscription ID.** An Azure subscription organizes/bills
@@ -215,8 +215,8 @@ establish:
   confirmed with the user before saving `<alias>.json` or signing into Azure
   CLI.
 - Which surfaces the user wants: PAC CLI, Azure CLI, Dataverse MCP (Direct HTTP
-  default on Copilot), optional Dataverse CLI / Python SDK, and/or Copilot
-  Studio MCP.
+  default on Copilot), optional Dataverse CLI / Python SDK, Power Automate
+  FlowAgent MCP (when `power-automate` is installed), and/or Copilot Studio MCP.
 
 Collect missing details one question at a time. Show the proposed target,
 account, surfaces, and local changes, then obtain explicit approval to sign in,
@@ -265,6 +265,7 @@ plugins are **actually installed** and gate each surface accordingly:
 | **Azure CLI (`az`)** | Check `az` from `-CheckOnly`. Needed by `model-apps`, `power-pages`, `power-automate`, `process-intelligence`, `pcf`, `mobile-app`, and `dataverse`. | Do **not** skip Azure CLI merely because `dataverse` was not selected! If `az` is installed and relevant to their chosen plugins, offer tenant-isolated Azure CLI sign-in (`AZURE_CONFIG_DIR`). If `az` is missing and needed, ask separate prerequisite install approval (`-Prerequisites "azure"`), or skip Azure CLI if unneeded. |
 | **Dataverse MCP** | Check whether the **`dataverse` plugin** is installed in the chosen host (via CLI `plugin list --json`, read-only host plugin inspection, or user confirmation on `CopilotApp`/VS Code). On **GitHub Copilot** (desktop, CLI, or VS Code), Direct HTTP MCP (`<environmentUrl>/api/mcp`) needs **no** `@microsoft/dataverse` npm CLI install. On **Claude Code**, Dataverse MCP requires the `@microsoft/dataverse` stdio proxy (and Node/npm `[READY]`). | If the `dataverse` plugin IS installed: proactively offer **Dataverse MCP** in the tools picker (defaulting to **Direct HTTP** on Copilot hosts, or **stdio proxy** on Claude Code). If the `dataverse` plugin is **not** installed: explain that Dataverse MCP pairs with the `dataverse` plugin, and let the user choose **(A) skip Dataverse MCP**, **(B) register Direct HTTP Dataverse MCP anyway** (on Copilot), or **(C) install the `dataverse` plugin first** (with separate approval). |
 | **Dataverse CLI (`@microsoft/dataverse`) *(optional on Copilot; required for Claude Code MCP)*** | Check only when the user explicitly selects **Dataverse CLI** / stdio proxy / Python SDK cache sharing, OR when configuring Dataverse MCP on **Claude Code** (which requires the stdio proxy and Node/npm `[READY]`). | **Do not force installing `@microsoft/dataverse` on GitHub Copilot** merely because the `dataverse` plugin or Dataverse MCP was chosen: Direct HTTP MCP + PAC covers most Dataverse workflows without requiring tenant admin consent for the separate Dataverse CLI app (`0c412cc3-0dd6-449b-987f-05b053db9457`), and an agent can offer installing `@microsoft/dataverse` later on demand if a specific task needs it. |
+| **Power Automate FlowAgent MCP (`flowagent`)** | Check whether the **`power-automate` plugin** is installed or `flowagent` MCP tools (`whoami`, `doctor`, `get_current_env`) are visible in the host (bundled offline inside the plugin at `server\mcp.mjs`; no npm install required). | If installed/visible: **always include FlowAgent MCP** in Step 6—verify identity & Flow token access via FlowAgent's read-only `whoami`/`doctor` and link `"flowagent"` into `<alias>.json` before finishing! When `azureConfigDir` is default `%USERPROFILE%\.azure`, the plugin's bundled `flowagent` reuses it automatically; when `azureConfigDir` is an isolated multi-tenant directory, offer to register `flowagent-<alias>` with `AZURE_CONFIG_DIR` + `PA_LOGIN_HINT`. |
 | **Private binding record (`connections\<alias>.json`)** | No extra binary required. | **Always offer and save** (with approval) for every connected environment—even PAC+Azure, PAC+Direct HTTP MCP, or PAC-only setups without Dataverse CLI—so `environmentUrl`, `environmentId`, `pacProfile`, `AZURE_CONFIG_DIR`, and `mcpServers` remain persistent across sessions! |
 
 When the **`dataverse` plugin IS installed** (and Dataverse MCP or Dataverse
@@ -461,9 +462,24 @@ Windows' default `Restricted` execution policy blocks. Do not adopt another
 user's or host's local registry.
 
 If existing profiles match, record their actual names and cache location; do
-not create duplicates to force them to use the alias. Reuse one Azure cache
-for an already confirmed account/tenant pairing where possible, even across
-its environments. Otherwise propose a dedicated directory:
+not create duplicates to force them to use the alias. For Azure CLI cache
+location (`azureConfigDir`), choose cleanly between single-tenant reuse and
+multi-tenant isolation:
+
+- **Default `%USERPROFILE%\.azure` (clean PC or matching primary tenant):**
+  inspect `%USERPROFILE%\.azure` first. If it already matches this confirmed
+  account/tenant **or has no signed-in profile yet** (typical on a fresh PC or
+  single-company maker workstation), propose **`%USERPROFILE%\.azure`** as
+  `azureConfigDir` (still scoped per command via `$env:AZURE_CONFIG_DIR` in
+  `finally`). Using `%USERPROFILE%\.azure` for the user's primary tenant lets
+  the `power-automate` plugin's bundled `flowagent` MCP server and other
+  Azure-dependent plugins automatically inherit the sign-in with zero extra
+  MCP config or second `az login`.
+- **Dedicated isolated directory (multi-tenant or explicitly isolated):** if
+  `%USERPROFILE%\.azure` is already authenticated to a **different** account or
+  tenant (or the user explicitly wants separate cache isolation), reuse any
+  existing approved cache directory for this account/tenant pairing, or propose
+  a dedicated directory:
 
 ```text
 %LOCALAPPDATA%\PowerPlatformSetup\azure\<alias>
@@ -471,8 +487,10 @@ its environments. Otherwise propose a dedicated directory:
 
 An alias bound to another account/tenant must not be repointed without a new
 decision. A new Azure directory will not magically reuse the default directory's
-session: explain that it may require one initial sign-in. Never move/copy cache
-files to populate it.
+session: explain that it may require one initial sign-in (and when using the
+`power-automate` plugin with an isolated directory, Step 6 will offer a
+per-tenant `flowagent-<alias>` entry pointing to that `AZURE_CONFIG_DIR`).
+Never move/copy cache files to populate an Azure directory.
 
 ## 4. Reuse or establish the selected sessions
 
@@ -776,7 +794,13 @@ change, report the exact missing prerequisite and approval boundary. Do not
 run `dataverse mcp allow`, create an enterprise app, or change permissions
 under sign-in/registration approval.
 
-## 6. Optional Copilot Studio MCP
+## 6. Optional Copilot Studio MCP and Power Automate FlowAgent MCP
+
+Check **every** applicable installed MCP before proceeding to Step 7—do **not**
+stop after Copilot Studio MCP if the `power-automate` plugin (`flowagent`) is
+also installed!
+
+### Copilot Studio MCP (when selected)
 
 Reuse the server already registered by Setup.cmd. For missing registration,
 use the repository's [setup skill](https://github.com/danieag/power-platform-cmr-setup/blob/main/skills/power-platform-setup/SKILL.md)
@@ -806,16 +830,55 @@ Switching accounts/environments must retire stale tools/context as the host
 requires. Do not disconnect/sign out a working server merely to "test" it:
 disconnect can remove its remembered sign-in.
 
-Other MCP servers (for example Power Automate's `flowagent`) keep their own
-documented auth contracts: the intended workflow is to install/set up
-`power-automate` (`flowagent`) in the normal way first, after which
-`power-platform-connect` or `power-platform-router` runs read-only `whoami` /
-`get_current_env` checks and asks permission to link the exact server ID in
-`<alias>.json`'s `mcpServers` map (using
-a distinct `flowagent-<alias>` server with that connection's `AZURE_CONFIG_DIR`
-when spanning multiple tenants/accounts, and verifying `whoami` + `get_current_env`
-against `environmentId`). Do not copy private wrappers, hardcode cache internals,
-or claim that Azure/Dataverse auth automatically covers every server.
+### Power Automate FlowAgent MCP (when the `power-automate` plugin is installed)
+
+The `power-automate` plugin bundles its offline **FlowAgent** MCP server
+(`server\mcp.mjs`) via `.mcp.json` and authenticates using **Azure CLI** (plus
+a separate MSAL sign-in only when managing connector connections). Do **not**
+run the plugin's separate `/setup` bare `az login` step (which omits
+`--allow-no-subscriptions` and can duplicate sign-in); instead verify and link
+FlowAgent right here:
+
+1. **Check whether `flowagent` MCP tools (`whoami`, `doctor`, `get_current_env`)
+   are visible in this session.**
+   - If the `power-automate` plugin was just installed and `flowagent` tools
+     are not visible yet, tell the user that a full host reload (on Copilot
+     desktop: **Task Manager > End task on GitHub Copilot**, then reopen) is
+     required for the plugin's bundled `.mcp.json` to load; only fall back to
+     registering `server\mcp.mjs` manually (per the plugin's `/setup` Step 4)
+     if `flowagent` is still missing after a full restart.
+2. **Run approved read-only verification (`whoami` / `doctor` and
+   `get_current_env`):**
+   - `whoami` and `doctor` verify both the active Azure CLI account/tenant and
+     live `https://service.flow.microsoft.com` token access without a second
+     login.
+   - **Single-tenant / default `%USERPROFILE%\.azure`:** if `whoami` matches
+     the confirmed `<account>` and `<tenantId>` (note: `currentEnv: none` is
+     expected on the shared server), ask approval to link
+     **`"flowagent": "flowagent"`** inside `<alias>.json`'s `mcpServers` map.
+     Do **not** hardcode `PA_DEFAULT_ENVIRONMENT` on the shared `flowagent`
+     entry—`power-platform-router` will automatically pass `environmentId` to
+     `set_current_env` each session.
+   - **Multi-tenant / isolated `azureConfigDir` (not `%USERPROFILE%\.azure`):**
+     the plugin's default `flowagent` only reads `%USERPROFILE%\.azure`, so
+     `whoami` will show either no Azure profile or a different account/tenant.
+     Locate the installed `power-automate` plugin's `server\mcp.mjs` path, show
+     the exact definition for approval, and (using inline PowerShell or direct
+     edit—never a temporary `.ps1` script) register a dedicated
+     **`flowagent-<alias>`** stdio server in the host's MCP config with:
+     - `command`: `"node"` (or resolved `node.exe`)
+     - `args`: `["<installed-power-automate-plugin>\\server\\mcp.mjs"]`
+     - `env`: `{ "AZURE_CONFIG_DIR": "<connection.azureConfigDir>", "PA_LOGIN_HINT": "<connection.account>" }`
+     Then save **`"flowagent": "flowagent-<alias>"`** in `<alias>.json`'s
+     `mcpServers` map (and verify `whoami` / `doctor` on `flowagent-<alias>`
+     after reloading the host). Note clearly that FlowAgent's connector
+     management tools (`list_connections`, `pick_or_create_connection`) use a
+     separate MSAL prompt when first invoked (`PA_LOGIN_HINT` pre-selects the
+     confirmed account).
+
+Other MCP servers keep their own documented auth contracts. Do not copy
+private wrappers, hardcode cache internals, or claim that Azure/Dataverse auth
+automatically covers every server.
 
 ## 7. Verify identity, persistence, and honest completion
 
@@ -853,6 +916,11 @@ or an agent/workflow creation. Compare organization ID with the CLI-verified
 target. A registration listing alone is not "connected."
 For Copilot Studio, distinguish saved definition, running server, sign-in,
 environment connection, and credential persistence in its reported status.
+For Power Automate FlowAgent MCP (when `power-automate` is installed), verify
+read-only `whoami` / `doctor` matches the confirmed account and tenant (and
+confirm `"flowagent"` is linked in `<alias>.json`'s `mcpServers` map, or mark
+`flowagent-<alias>` pending reload if newly registered for an isolated
+`AZURE_CONFIG_DIR`).
 
 Then test reuse in a fresh terminal/process and new host chat under the same
 Windows user. Reload the approved private binding record, scope the Azure
@@ -875,6 +943,7 @@ Report a concise per-surface result for each target:
 | PAC CLI | Not selected / matching named profile / live identity verified / blocked |
 | Dataverse CLI *(optional)* | Not selected (on-demand) / matching named profile / live identity verified / blocked |
 | Dataverse MCP | Not selected / Direct HTTP or stdio definition saved / host restart or Sign in needed / live identity verified |
+| Power Automate FlowAgent MCP | Not installed / `whoami` & `doctor` verified + linked in `<alias>.json` / `flowagent-<alias>` pending reload / blocked |
 | Copilot Studio MCP | Not selected / registered / signed in / connected to target / persistence reported |
 | Restart acceptance | Pending / verified in a new process and chat |
 
