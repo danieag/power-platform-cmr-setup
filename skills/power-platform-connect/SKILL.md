@@ -455,7 +455,10 @@ though it contains no credentials. Never write it into this public setup repo,
 attach it to an issue, or include it in a release ZIP. Preserve local ACLs and
 other records; do not overwrite malformed JSON, a mismatched alias binding, or
 concurrent edits. Use safe atomic editing with a private recovery copy when
-needed. Do not adopt another user's or host's local registry.
+needed, running approved writes via direct file edits or **inline PowerShell
+commands**—never create and execute a temporary `.ps1` script file, which
+Windows' default `Restricted` execution policy blocks. Do not adopt another
+user's or host's local registry.
 
 If existing profiles match, record their actual names and cache location; do
 not create duplicates to force them to use the alias. Reuse one Azure cache
@@ -731,6 +734,16 @@ package rather than fetching `@latest` every time the MCP process starts:
   Preserve unrelated definitions, ACLs, tool restrictions and safe backups.
   Stop on malformed config, custom locations, or concurrent edits you cannot
   safely reconcile. A Copilot desktop user does not need another host installed.
+- **Do not create and execute temporary `.ps1` helper scripts on Windows:**
+  fresh and corporate-managed Windows PCs default to PowerShell's `Restricted`
+  execution policy, which blocks invoking `& '...\helper.ps1'` even though
+  inline PowerShell commands work cleanly. Perform approved updates to
+  `%USERPROFILE%\.copilot\mcp-config.json` and
+  `%LOCALAPPDATA%\PowerPlatformSetup\connections\<alias>.json` (including atomic
+  backup/replacement) using **inline PowerShell commands** or direct file-edit
+  tools—never change the user's execution policy, and only fall back to asking
+  the user to add the server manually in **Customize > MCP** if direct/inline
+  editing itself fails.
 - **Windows plugin `PreToolUse` hook errors (`"hook errored"`):** some installed
   Power Platform plugins (notably `model-apps@power-platform-skills`, `pcf`,
   `power-pages`, and `mobile-app`) attach Unix-quoted `PreToolUse` hooks to
