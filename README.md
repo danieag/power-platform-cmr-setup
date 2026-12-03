@@ -59,6 +59,74 @@ On the GitHub Copilot desktop app, Setup opens the native `Add plugin marketplac
 
 </details>
 
+<details>
+<summary>What to expect: full step-by-step questions, recommended answers &amp; when to restart GitHub Copilot</summary>
+
+#### When do you actually need to restart GitHub Copilot?
+
+You need **at most 2 full restarts** (and **only 1** if you skip Dataverse MCP):
+
+| Restart | When | Why it's required |
+|---|---|---|
+| **Restart #1** *(always required)* | End of **Phase 1** (after prerequisites, plugins, Copilot Studio MCP, and personal skills finish) | Batches everything into one reload so Copilot discovers: **(1)** new Windows `PATH` tools (`git`, `node`, `dotnet`, `pac`, `az`), **(2)** plugin-bundled MCPs like `flowagent`, **(3)** `copilot-studio` in `mcp-config.json`, and **(4)** personal skills in `~/.copilot/skills/`. |
+| **Restart #2** *(only if `dataverse-<alias>` or multi-tenant `flowagent-<alias>` was added)* | End of **Phase 2** | Loads newly written `mcp-config.json` entries. **Not needed** if you skipped Dataverse MCP and used the standard `flowagent` on `%USERPROFILE%\.azure`. |
+
+> **How to do a real restart on Windows:** Clicking **`X`** can leave GitHub Copilot running in the background tray so new skills or MCPs don't appear. Instead, press **`Ctrl+Shift+Esc`** to open **Windows Task Manager**, select **GitHub Copilot** → click **End task**, and reopen **GitHub Copilot**.
+
+#### Phase 1 — Tools, plugins, Copilot Studio MCP &amp; personal skills (`power-platform-setup`)
+
+| # | Question you will get | Recommended answer |
+|---|---|---|
+| **1** | **Which product track do you want to set up?** *(Power Platform / Copilot Managed Runtime / Both)* | **Power Platform** *(or **Both** if you also want Managed Apps / `ms` CLI)* |
+| **2** | **Which app are you using?** *(GitHub Copilot desktop / Copilot CLI / Claude Code / VS Code)* | **GitHub Copilot desktop app** (`CopilotApp`) |
+| **3** | **Which Power Platform workloads do you want?** *(numbered 1–11 list)* | Type all numbers you want in one reply, e.g. **`1, 2, 3, 5, 8`** *(Model-driven, Canvas, Code Apps, Power Automate, Dataverse)* |
+| **4** | **Do you also want optional Copilot Studio MCP registered?** | **Yes** *(if you plan to build/manage Copilot Studio agents)* |
+| **5** | *(After read-only check)* **Approve installing the missing Windows prerequisites?** | **Yes** *(approve Windows UAC prompts if Node / .NET / Azure CLI install)* |
+| **6** | **Approve adding the official marketplace and your selected plugins?** | **Yes** |
+| **7** | **In-app dialog: `Add plugin marketplace?` (`microsoft/power-platform-skills`)** + confirmation prompt | Click **Allow → Add** in the dialog, then reply **Done** *(repeat once for `Copilot-Managed-Runtime` if you picked **Both**)* |
+| **8** | **In-app dialog for each selected plugin (one at a time)** + agent waits after each | Click **Install** in each dialog, confirm it appears under **Customize → Installed**, then reply **Done** for each |
+| **9** | **Approve registering Copilot Studio MCP (`copilot-studio`)?** | **Yes** *(the agent runs `Setup.cmd` directly in chat — don't edit **Customize → MCP** while it saves)* |
+| **10** | **Approve installing personal skills (`power-platform-connect` &amp; `power-platform-router`)?** | **Yes** *(copies both into `~/.copilot/skills/` so future projects remember your environment)* |
+
+**Restart #1 (Required before Phase 2):**
+1. **Task Manager (`Ctrl+Shift+Esc`) → GitHub Copilot → End task**, then reopen **GitHub Copilot**.
+2. Open **Customize → Installed → Skills** and verify **`power-platform-connect`**, **`power-platform-router`**, and your plugin skills are toggled **on**.
+3. Open a chat and paste the **resume prompt** the agent gave you at the end of Phase 1.
+
+#### Phase 2 — Sign-in, environment binding &amp; all MCPs (`power-platform-connect`)
+
+| # | Question you will get | Recommended answer |
+|---|---|---|
+| **11** | **How do you want to choose your environment?** *(Discover via PAC / Reuse saved / Enter URL manually)* | **Discover environments** *(or **Enter an existing environment URL manually** if you already have your URL handy)* |
+| **12** | **What is your Environment URL?** *(manual URL or initial PAC sign-in context)* | Paste your Dataverse URL from Power Platform admin center, e.g. `https://yourorg.crm4.dynamics.com` *(not `make.powerapps.com`)* |
+| **13** | **What is your work or school sign-in email?** | Your Microsoft work email (e.g. `name@company.com`) — no Tenant ID lookup needed; it is auto-detected from PAC |
+| **14** | **Approve checking local PAC profiles and saved connections?** | **Yes** |
+| **15** | **How would you like to sign in?** *(Browser/Windows OAuth vs Device code)* | **Browser / Windows sign-in (OAuth — recommended)** — works even when Conditional Access blocks device codes *(pick Device code only if you juggle multiple tenant Edge profiles and your org allows it)* |
+| **16** | **Approve PAC CLI sign-in?** | **Yes** → check **Microsoft Edge / taskbar (`Alt+Tab`)** and pick your work account *(agent reads `Tenant Id`, `Environment Id`, and `Organization Id` from `pac auth who`)* |
+| **17** | *(If discovering)* **Approve `pac env list` and choose which environment(s) to save?** | **Yes**, then pick the environment(s) from the list |
+| **18** | **Confirm auto-detected Tenant ID, connection nickname (alias), and tools to connect** | Confirm the detected **Tenant ID**, enter a short nickname (e.g. `dev-env`), and confirm your tools (**PAC, Azure CLI, Dataverse MCP, Copilot Studio MCP, FlowAgent MCP**) |
+| **19** | **Approve Azure CLI sign-in?** *(uses `%USERPROFILE%\.azure` on a clean/single-tenant PC so FlowAgent inherits it automatically)* | **Yes** → sign in via **Microsoft Edge / taskbar (`Alt+Tab`)** |
+| **20** | **Optional Dataverse CLI (`@microsoft/dataverse`)** *(asked before Dataverse MCP if not already signed in)*: **Yes** *(local stdio proxy)* or **Skip** *(optional — can be set up later)*? | **Copilot Desktop App (recommended):** **Yes** (installs `@microsoft/dataverse`, signs in via `dataverse auth create`, avoids Desktop App HTTP OAuth issues). If your org blocks Dataverse CLI admin consent (`0c412cc3-...`) or npm, choose **Skip** — onboarding continues cleanly. |
+| **21** | **Approve registering `dataverse-<alias>` in `mcp-config.json`?** | **Yes** *(saves `"type": "local"` stdio proxy if Step 20 succeeded, or `"type": "http"` if skipped; don't edit **Customize → MCP** while it saves)* |
+| **22** | **Copilot Studio MCP:** Approve connecting &amp; selecting your environment | **Yes** → click **Sign in** under **Customize → Installed → `copilot-studio`** (or follow the server's sign-in prompt); the agent selects your environment automatically |
+| **23** | **Power Automate FlowAgent MCP:** Approve read-only `whoami` / `doctor` check and linking `"flowagent"` into `<alias>.json`? | **Yes** *(reuses your `%USERPROFILE%\.azure` login automatically — no extra login or duplicate MCP on a clean/single-tenant PC)* |
+| **24** | **Approve saving `%LOCALAPPDATA%\PowerPlatformSetup\connections\<alias>.json` &amp; running read-only checks?** | **Yes** *(saves all environment IDs, CLI profiles, and MCP mappings for `power-platform-router`)* |
+
+#### Phase 3 — Final reload &amp; verification
+
+**Restart #2 *(only if `dataverse-<alias>` — or a multi-tenant `flowagent-<alias>` — was added in Phase 2)*:**
+*(Skip this if you skipped Dataverse MCP and only used standard `flowagent` + `copilot-studio`.)*
+
+1. **Task Manager (`Ctrl+Shift+Esc`) → GitHub Copilot → End task**, then reopen **GitHub Copilot**.
+2. *(Only if you skipped Dataverse CLI and chose Direct HTTP)*: open **Customize → Installed → `dataverse-<alias>` → Sign in**. *(The Dataverse CLI local proxy reuses your CLI sign-in automatically.)*
+3. In a new chat, verify everything end-to-end:
+
+```text
+Use power-platform-router to verify my saved <alias> connection across PAC, Azure CLI, Dataverse MCP, Copilot Studio MCP, and FlowAgent MCP.
+```
+
+</details>
+
 ### Option B: double-click `Setup.cmd` yourself
 
 1. Double-click **`Setup.cmd`** (shown in File Explorer as **Setup**). Start as your normal Windows user—Windows will prompt separately if an installer needs administrator permission.
