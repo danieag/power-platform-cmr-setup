@@ -191,14 +191,17 @@ Once Step 3 is complete:
      with `AZURE_CONFIG_DIR` + `PA_LOGIN_HINT` when using an isolated
      multi-tenant Azure directory)—do not stop right after Copilot Studio MCP
      without checking FlowAgent.
-   - Check whether the **`dataverse` plugin** is installed: if installed,
-     proactively offer **Dataverse MCP** (defaulting to **Direct HTTP**
-     `<environmentUrl>/api/mcp` on GitHub Copilot hosts so no
-     `@microsoft/dataverse` npm CLI install or separate CLI admin consent is
-     required; keep Dataverse CLI optional/on-demand on Copilot, or use its
-     stdio proxy on Claude Code). If `dataverse` is not installed, let them
-     cleanly **skip** Dataverse MCP, add Direct HTTP Dataverse MCP anyway, or
-     install the `dataverse` plugin first.
+   - Check whether the **`dataverse` plugin** is installed: if installed (and
+     no working Dataverse MCP is already signed in for the environment), offer
+     **optional Dataverse CLI (`@microsoft/dataverse`) first** (**Yes** or
+     **Skip — optional, can be set up later**), then register
+     `dataverse-<alias>` MCP using the matching transport: **local stdio
+     proxy** (`type: "local"`) if Dataverse CLI was installed & signed in, or
+     **Direct HTTP** (`<environmentUrl>/api/mcp`) on GitHub Copilot if
+     Dataverse CLI was skipped (if either sign-in fails, let them skip
+     cleanly as optional for later and continue to Copilot Studio & FlowAgent).
+     If `dataverse` is not installed, let them cleanly skip Dataverse MCP, add
+     Direct HTTP Dataverse MCP anyway, or install the `dataverse` plugin first.
    - Save the approved token-free `%LOCALAPPDATA%\PowerPlatformSetup\connections\<alias>.json`
      record (including mapped per-environment MCP server IDs). If an installed
      plugin's `PreToolUse` hook (e.g. `model-apps@power-platform-skills`) fails
