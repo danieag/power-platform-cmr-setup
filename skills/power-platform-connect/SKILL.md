@@ -54,12 +54,14 @@ results, discovery failures, and previously saved connections.
 
 ### Discover with a confirmed PAC context, not an arbitrary active profile
 
-First confirm the actual host, work sign-in account, owning Tenant ID and
-permission to inspect local PAC profile/binding metadata. Complete step 2's
+First confirm the actual host, work sign-in account, and permission to inspect
+local PAC profile/binding metadata (**do not** ask the user to hunt for a
+Tenant ID in Microsoft Entra admin center up front—when PAC signs in or
+inspects an existing profile, `pac auth who` returns the exact `Tenant Id`,
+`Environment Id`, and `Organization Id` automatically). Complete step 2's
 local prerequisite check before invoking PAC; missing tooling does not grant
-installation consent. Ask one question at
-a time using the help below. Use only supported profile commands, not token
-files or cache decoding:
+installation consent. Ask one question at a time using the help below. Use only
+supported profile commands, not token files or cache decoding:
 
 ```powershell
 pac auth list
@@ -68,12 +70,13 @@ pac auth who
 
 These are local profile checks, not proof of live access. Profile names alone
 are insufficient. Before any profile switch, sign-in or live discovery request,
-show and confirm the account, tenant and **exact environment URL bound to the
-proposed existing discovery profile**. Treat that environment as the explicitly
-approved discovery context, not an automatically selected persistent target.
-If metadata cannot establish the match, confirm the candidate with the user
-and obtain approval for a bounded identity check before discovery. Stop on an
-identity/tenant/URL mismatch; never silently use the default profile.
+show and confirm the account, discovered tenant (if present in local metadata)
+and **exact environment URL bound to the proposed existing discovery profile**.
+Treat that environment as the explicitly approved discovery context, not an
+automatically selected persistent target. If metadata cannot establish the
+match, confirm the candidate with the user and obtain approval for a bounded
+identity check before discovery. Stop on an identity/tenant/URL mismatch; never
+silently use the default profile.
 
 Ask permission for the specific discovery operation: list Dataverse environment
 names/URLs through PAC under that confirmed context. It is an **authenticated
@@ -98,16 +101,19 @@ supported help/output and every exit code.
 
 If there is **no matching authenticated PAC profile**, explain that live
 discovery needs an approved sign-in. Confirm one existing environment URL as
-the initial sign-in context, together with the account and tenant, then approve
+the initial sign-in context together with the user's expected work sign-in
+email (no upfront Tenant ID lookup is needed—`pac auth create --environment
+<url>` does not require `--tenant` for interactive user sign-in), then approve
 and perform only its PAC setup/sign-in through step 4, using a transient
 confirmed plan rather than saving a binding for an unselected target.
-Return to `pac env list`
-and the environment selection; the initial context is not automatically a
-selected saved connection. Manual URL setup without discovery is also always
-available. Do not run bare
-`pac auth create`, which can choose a default environment, or bootstrap into an
-unknown tenant just to obtain a list. A missing PAC CLI needs separate
-installation approval; discovery does not authorize installing it.
+Immediately after PAC sign-in succeeds, read `Tenant Id`, `User`,
+`Environment Id`, and `Organization Id` from `pac auth who` and confirm them
+with the user. Return to `pac env list` and the environment selection; the
+initial context is not automatically a selected saved connection. Manual URL
+setup without discovery is also always available. Do not run bare `pac auth
+create`, which can choose a default environment, or bootstrap into an unknown
+tenant just to obtain a list. A missing PAC CLI needs separate installation
+approval; discovery does not authorize installing it.
 
 Display a concise selection list with returned environment names and exact
 URLs; include IDs only when the output explicitly identifies what they mean.
@@ -153,8 +159,8 @@ Use the following wording/help when a detail is missing:
 |---|---|
 | Agent app | "Which app are you using for this connection?" Offer Copilot desktop, Copilot CLI, GitHub Copilot in VS Code, or Claude Code when it is not already clear. This determines where the connection is saved; VS Code and CLI are not interchangeable hosts. |
 | Environment URL | For manual entry: "What is the web address of the existing Power Apps / Dataverse environment you want to connect to? For example, `https://yourorg.crm4.dynamics.com`." For discovery, let the user select returned URLs instead of typing them again. Explain that this is the environment's address, not `make.powerapps.com` or a link to a particular app/page. Help them find **Environment URL** in Power Platform admin center; the fictional example is not a target to use. |
-| Tenant ID | "What is the Tenant ID of the Microsoft organization you want to discover or connect to environments in? Find it in **Microsoft Entra admin center > Entra ID > Overview > Properties > Tenant ID**. Select the directory that owns those environments, then copy and paste that Tenant ID here." Explain that **tenant = Microsoft organization/directory** and Tenant ID (also called Directory ID) is its unique identifier, normally shown as a long value such as `11111111-2222-3333-4444-555555555555`. It is **not** an Azure Subscription ID, PPAC Environment ID, or Dataverse Organization ID. Offer help if the user cannot access it. |
-| Sign-in email | "Which work or school email address do you use to sign in to that Microsoft organization? For example, `alex@example.com`." Explain **UPN = sign-in username**, usually the work email address, but use the actual Microsoft sign-in name if their mailbox address differs. Never ask for a password. |
+| Sign-in email | "Which work or school email address do you use to sign in to that environment? For example, `alex@example.com`." Explain **UPN = sign-in username**, usually the work email address, but use the actual Microsoft sign-in name if their mailbox address differs. Never ask for a password. |
+| Tenant ID *(auto-detected — do NOT ask up front)* | **Do not ask the user to look up a Tenant ID before signing in**—many makers do not have access to Microsoft Entra admin center. When PAC CLI is used, sign into PAC with the confirmed Environment URL and email first, then read **`Tenant Id`** automatically from **`pac auth who`** and show it to the user for quick confirmation (then pass that verified Tenant ID into `az login --tenant ...` and `<alias>.json`). When PAC is not used, either (a) with approval, read `login.microsoftonline.com/<tenantId>` from the unauthenticated `WWW-Authenticate` header of `<environmentUrl>/api/data/v9.2/` and confirm it, or (b) run approved interactive `az login --allow-no-subscriptions` and read `tenantId` from `az account show`. **Only as a fallback** (e.g. guest tenant without PAC, or if automatic detection fails) ask: *"What is the Tenant ID of the Microsoft organization that owns those environments? Find it in **Microsoft Entra admin center > Entra ID > Overview > Properties > Tenant ID** (after selecting the owning directory), or ask your IT admin."* Explain that Tenant ID (Directory ID, like `11111111-2222-3333-4444-555555555555`) is **not** an Azure Subscription ID, PPAC Environment ID, or Dataverse Organization ID. |
 | Connection nickname | "What short name would you like to give this saved connection? For example, `my-demo-environment`." Explain that this **alias** is a local label so the agent can find the right saved setup later; it does **not** create or rename a Power Platform environment. Use lowercase letters, digits and hyphens, start with a letter, and keep it at most 30 characters. Suggest an alias and ask for confirmation rather than making it look like an ID the user must find. |
 | Tools to connect | "Which tools would you like to connect?" Explain the selected choices: **PAC CLI** for Power Platform environment discovery, solutions, and deployment; **Azure CLI** for Azure-dependent plugin workflows; **Dataverse MCP** for Dataverse tables, schema, queries, and records directly in chat (on GitHub Copilot desktop/CLI/VS Code, connects directly over HTTP to `<environmentUrl>/api/mcp` with no separate Dataverse CLI install required); **Dataverse CLI** *(optional on Copilot; required for Claude Code MCP)* for headless `dataverse` commands, Python SDK cache sharing, or the stdio MCP proxy; **Copilot Studio MCP** for Copilot Studio tools in chat. Do not silently select everything or label a choice "install via npm" before checking whether it is missing. |
 | Sign-in method *(only when a new sign-in is needed)* | "How would you like to sign in to your Microsoft work account?" Offer **(1) Browser / Windows sign-in (OAuth — recommended):** opens your browser or Windows account picker so you can click your work account—works with corporate Conditional Access policies that block device codes; and **(2) Device code (`microsoft.com/devicelogin`):** displays a short one-time code to paste into a specific browser/Edge profile (useful if you juggle multiple tenant profiles and your organization permits device codes). Ask **once** right before the first needed CLI login (skip if existing sessions already work) and reuse that choice across `pac`, `dataverse`, and `az`. |
@@ -167,24 +173,20 @@ subscription only for a separately requested Azure-resource task that needs it.
 
 Include each field's explanation and example **in the question/help text shown
 to the user**, not just in a separate chat summary or a link they may not open.
-In particular, always include the Entra navigation in the Tenant ID question;
-do not wait until the user gets stuck.
+Offer "Help me find it" when the user does not know a value.
 
-Offer "Help me find it" when the user does not know a value. For Tenant ID,
-guide them to **Microsoft Entra admin center > Entra ID > Overview > Properties >
-Tenant ID** (access depends on their permissions), or ask their administrator.
-See [Microsoft's tenant ID guide](https://learn.microsoft.com/en-us/entra/fundamentals/how-to-find-tenant).
-If the user pastes Power Platform admin center **environment details**, explain
-that **Organization ID** identifies the Dataverse organization/database and
-**Environment ID** identifies the Power Platform environment. Neither is the
-Tenant ID, and "Trial (subscription-based)" is not an Azure Subscription ID.
-Use any supplied environment URL without reasking, but guide them to Entra for
-the still-missing Tenant ID and have them select the owning directory first.
-The URL's region suffix does not identify that directory.
-With approval, existing local profile metadata can supply a candidate to show
-and confirm. Do not log in, enumerate tenants, or query the environment merely
-to fill the form before that access has been approved. Do not guess or swap
-in a subscription ID when the tenant is unknown.
+If the user pastes Power Platform admin center **environment details**, use the
+supplied **Environment URL** without re-asking; remember that **Organization ID**
+and **Environment ID** are not the Tenant ID, and `"Trial (subscription-based)"`
+is not an Azure Subscription ID. Do **not** pause to send them into Entra admin
+center for a Tenant ID when PAC sign-in (or an approved URL header / `az login`
+check) can detect and confirm it automatically. Only if manual Tenant ID entry
+is genuinely needed as a fallback, guide them to **Microsoft Entra admin center
+> Entra ID > Overview > Properties > Tenant ID** (or their IT admin—see
+[Microsoft's tenant ID guide](https://learn.microsoft.com/en-us/entra/fundamentals/how-to-find-tenant)).
+Do not log in, enumerate tenants, or query the environment before the user has
+approved that step. Do not guess or swap in a subscription ID when the tenant
+is unknown.
 
 **Do not ask for permission to install software as one of these initial
 questions.** First collect/confirm the discovery context or connection targets
@@ -201,15 +203,20 @@ before authentication, profile selection, installation or configuration writes,
 establish:
 
 - The actual local host: Copilot desktop app, Copilot CLI, VS Code or Claude Code.
-- An existing Dataverse environment's exact HTTPS origin URL and tenant GUID.
+- An existing Dataverse environment's exact HTTPS origin URL.
   Do not default to the active CLI profile, an example, a demo target, or a
   partially matched environment name. Reject credentials, query strings, and
   fragments in the URL. This Windows recipe targets the public Microsoft cloud;
   other clouds need their current official endpoint/authentication instructions.
-- The expected work-account identity and a short local connection alias
-  matching `^[a-z][a-z0-9-]{0,29}$` (also safe for PAC's 30-character profile name).
-- Which surfaces the user wants: Dataverse CLI/PAC/Dataverse MCP, Azure CLI,
-  optional Python SDK, and/or Copilot Studio MCP.
+- The expected work-account identity (email/UPN) and a short local connection
+  alias matching `^[a-z][a-z0-9-]{0,29}$` (also safe for PAC's 30-character
+  profile name). **Tenant ID** is captured automatically from `pac auth who`
+  (or approved header / `az account show` discovery when PAC is not used) and
+  confirmed with the user before saving `<alias>.json` or signing into Azure
+  CLI.
+- Which surfaces the user wants: PAC CLI, Azure CLI, Dataverse MCP (Direct HTTP
+  default on Copilot), optional Dataverse CLI / Python SDK, and/or Copilot
+  Studio MCP.
 
 Collect missing details one question at a time. Show the proposed target,
 account, surfaces, and local changes, then obtain explicit approval to sign in,
@@ -512,6 +519,15 @@ across `pac`, `dataverse`, and `az` for the rest of the session:
      command to run in their own PowerShell window).
 
 ### Azure CLI, only when selected
+
+**Run PAC CLI first when both PAC and Azure CLI are selected** and `tenantId`
+has not yet been detected: `pac auth who` automatically supplies the exact
+verified `Tenant Id` for the environment, so the user never has to look it up
+in Entra admin center before signing into Azure CLI. If PAC is not used and
+`tenantId` is still unknown, either read `login.microsoftonline.com/<tenantId>`
+from an approved unauthenticated `HEAD <environmentUrl>/api/data/v9.2/`
+`WWW-Authenticate` header, or run approved `az login --allow-no-subscriptions`
+and confirm the `tenantId` returned by `az account show`.
 
 For **every** Azure command, set the connection's `AZURE_CONFIG_DIR` in that
 process. Terminal variables do not carry across separate agent shell calls.

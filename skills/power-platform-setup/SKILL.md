@@ -144,9 +144,22 @@ broad remote `scripts/install.js`.
   Marketplaces > Add Marketplace...** and enter `microsoft/power-platform-skills`
   and/or `microsoft/Copilot-Managed-Runtime`, then click **Install** beside each
   chosen plugin and wait for confirmation before Step 4.
-- **Optional Copilot Studio MCP:** only if separately requested and approved
-  (close the host before editing user config), run:
-  `.\Setup.cmd -NonInteractive -CopilotStudioHost <host> -AcceptCopilotStudio -Prerequisites "node"`
+- **Optional Copilot Studio MCP:** only if separately requested and approved,
+  **run this directly in the same conversation** (do **not** send a Copilot
+  desktop app user out to find the setup folder in a separate PowerShell
+  window):
+  ```powershell
+  .\Setup.cmd -NonInteractive -CopilotStudioHost CopilotApp -AcceptCopilotStudio -Prerequisites "node"
+  ```
+  (Use `CopilotCli` or `ClaudeCode` for those hosts.) `Setup.ps1` edits
+  `%USERPROFILE%\.copilot\mcp-config.json` with atomic replacement, a private
+  backup, and concurrent-write detection—simply ask the user not to edit **Customize > MCP** at the same time. Only fall back to
+  closing the host first (and print the exact full `cd "<setup-folder>"` path)
+  if `Setup.ps1` stops on a concurrent-write conflict. Immediately after
+  registration succeeds on `CopilotApp` (and after installing personal skills
+  if also approved), **clearly tell the user to restart the GitHub Copilot
+  desktop app via Windows Task Manager** (`Ctrl+Shift+Esc` > **End task** on
+  **GitHub Copilot**, then reopen it) so the new MCP server and skills load.
 
 ## Step 4: environment connections & personal router skills (after Step 3!)
 
@@ -194,15 +207,19 @@ Once Step 3 is complete:
    (or `~/.claude/skills/`) so future Projects and child sessions automatically
    reuse saved environments and confirm **Environment X and Solution Y**.
 4. **Restart handoff when needed:** if `PATH` changed or newly registered
-   plugins, personal skills, or MCP servers need a host reload, explain why and
-   give a short, PII-free resume prompt listing completed stages, chosen host,
-   and plugin IDs. For the **GitHub Copilot desktop app**, remind the user:
-   - Closing the window (`X`) may keep background processes alive—if new tools,
-     skills, or MCP servers don't appear, open **Windows Task Manager**
-     (`Ctrl+Shift+Esc`), choose **End task** on **GitHub Copilot**, and reopen it.
-   - Check **Customize > Installed** (under **Skills**) and toggle
-     `power-platform-connect`, `power-platform-router`, and plugin skills **on**
-     if any appear switched off.
+   plugins, personal skills, or MCP servers (such as Copilot Studio MCP) need a
+   host reload, explain why and give a short, PII-free resume prompt listing
+   completed stages, chosen host, and plugin IDs. For the **GitHub Copilot
+   desktop app**, always give explicit restart steps:
+   - Tell the user to **fully restart GitHub Copilot via Windows Task Manager**—do
+     not just click `X` (which often leaves background processes running in the
+     tray so new `PATH` tools, MCP servers, or personal skills fail to load):
+     1. Press **`Ctrl+Shift+Esc`** to open **Windows Task Manager**.
+     2. Select **GitHub Copilot** and click **End task**.
+     3. Reopen **GitHub Copilot**.
+   - After reopening, check **Customize > Installed** (under **Skills** and
+     **MCP**) and toggle `power-platform-connect`, `power-platform-router`, and
+     plugin skills **on** if any appear switched off.
    - Before the first CLI sign-in in Step 4 (skip if existing sessions already
      work), ask the user once to choose **Interactive browser / Windows sign-in
      (OAuth — recommended, works with Conditional Access policies that block

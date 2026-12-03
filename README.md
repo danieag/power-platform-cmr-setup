@@ -70,7 +70,7 @@ On the GitHub Copilot desktop app, Setup opens the native `Add plugin marketplac
 3. Review the preflight summary and type **`INSTALL`** to approve any missing tools. For Power Platform workloads, existing Node **22.18+ (22.x), 24 or 26** with npm 10+ is preserved (fresh installs use **24 LTS**); when **Copilot Managed Runtime** is included, Node must be **24.11.0+** with Git Credential Manager. PAC CLI must be **newer than 2.10.0**.
 4. Follow or press **Enter** to skip the optional stages:
    - **`PLUGINS` / `MARKETPLACE`:** adds the official marketplace(s) and your chosen plugins in Claude Code CLI, Copilot CLI, or the Copilot desktop app.
-   - **`MCP`:** registers `@microsoft/copilot-studio-mcp@latest` (close the target app first; does not sign in).
+   - **`MCP`:** registers `@microsoft/copilot-studio-mcp@latest` (saves config only; does not sign in; restart GitHub Copilot via Task Manager > **End task** afterward so it loads).
    - **`SKILL`:** installs `power-platform-connect` and `power-platform-router` into your personal skills directory (`~/.copilot/skills/` or `~/.claude/skills/`).
 5. Reopen your app and terminals if new Windows tools changed `PATH`.
 

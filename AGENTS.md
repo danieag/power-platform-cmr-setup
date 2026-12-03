@@ -102,8 +102,15 @@ marketplace"*:
    `npx -y @microsoft/copilot-studio-mcp@latest`; it does not launch the server
    or download the npm package until the host's first launch. Do not start
    `npx` standalone, sign in, select an environment, or invoke cloud tools to
-   validate registration. Close the host before edits; keep local config backups
-   private. Stop on conflicts or concurrent writes rather than overwriting them.
+   validate registration. In agent-guided Copilot desktop runs, run the approved
+   command directly (`Setup.ps1` uses atomic replacement, private backups, and
+   concurrent-write detection on `mcp-config.json`; remind the user not to edit
+   **Customize > MCP** concurrently), then clearly instruct the user to fully
+   restart GitHub Copilot via **Windows Task Manager** (`Ctrl+Shift+Esc` >
+   **End task** on **GitHub Copilot**) and reopen it so the new server loads.
+   Keep local config backups private. Stop on conflicts or concurrent writes
+   rather than overwriting them (only if a concurrent-write conflict occurs,
+   ask the user to close the host first and give the exact full folder path).
 8. Report tools, plugin/MCP registration, runtime visibility, and authentication
    separately. Desktop links return exit `4`: user app confirmations are pending,
    not a verified installation. On `CopilotApp`, always sequence confirmations:
@@ -164,10 +171,15 @@ For an explicit request to connect/sign in after setup, use
 `skills/power-platform-connect/SKILL.md`. Creating or editing that public skill
 does not authorize running it against the current user's tenants.
 
-- Confirm the exact account, tenant, environment and selected surfaces before
-  authentication, profile switching, live reads or connection writes. Obtain
-  separate approval for sign-in, private binding records, MCP registration and
-  minimal read-only identity verification. Missing tools need install approval.
+- Confirm the exact account, environment URL, and selected surfaces before
+  authentication, profile switching, live reads, or connection writes. Do not
+  ask the user to look up a Tenant ID in Entra admin center up front: read
+  `Tenant Id` automatically from `pac auth who` after approved PAC sign-in (or
+  from an approved `<environmentUrl>/api/data/v9.2/` `WWW-Authenticate` header
+  / `az account show` when PAC is not used) and confirm it with the user before
+  signing into Azure CLI or saving `<alias>.json`. Obtain separate approval for
+  sign-in, private binding records, MCP registration, and minimal read-only
+  identity verification. Missing tools need install approval.
 - Connection onboarding may use `pac env list` after its exact existing PAC
   account/tenant/environment context and live discovery are approved. Offer
   environment names/URLs for one-or-more selection, and always allow another

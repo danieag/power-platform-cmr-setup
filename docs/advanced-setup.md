@@ -188,16 +188,22 @@ fine. No flag grants sign-in/tenant access. Exit `4` still means desktop plugin
 confirmations are pending even if MCP/skill files were saved.
 
 This is not a promise that Windows can never interrupt the session. Stop on
-installer errors/restart requirements, and explain if the selected host must
-be closed for a configuration change. Do not close the app hosting the active
-agent conversation without a handoff; an approved external-terminal step may
-be necessary. After PATH changes, reopen the host before connection work.
-Otherwise continue the requested flow in the same conversation when its
-required capabilities are available. If newly installed plugins/MCP tools need
-a reload, give a filled-in resume prompt with completed stages and selected
-host/plugin IDs, not emails, tenant/environment IDs, URLs or token/cache data.
-A new chat alone may not restart MCP processes. Do not claim runtime discovery
-or reuse across a restart until actually verified in the intended host.
+installer errors/restart requirements. For Copilot desktop MCP registration,
+`Setup.ps1` uses atomic replacement with concurrent-write detection and private
+backups, so the agent can run the approved `-CopilotStudioHost CopilotApp
+-AcceptCopilotStudio` command directly (as long as the user is not editing
+**Customize > MCP** concurrently) and then instruct the user to fully restart
+GitHub Copilot via **Windows Task Manager** (`Ctrl+Shift+Esc` > **End task** on
+**GitHub Copilot**) and reopen it. Do not close the app hosting the active
+agent conversation automatically; only ask for an external-terminal step (with
+the exact full folder path) if a concurrent-write conflict occurs. After PATH
+changes, reopen the host before connection work. Otherwise continue the
+requested flow in the same conversation when its required capabilities are
+available. If newly installed plugins/MCP tools need a reload, give a filled-in
+resume prompt with completed stages and selected host/plugin IDs, not emails,
+tenant/environment IDs, URLs or token/cache data. A new chat alone may not
+restart MCP processes. Do not claim runtime discovery or reuse across a restart
+until actually verified in the intended host.
 
 **Azure CLI is included by default in full mode (`-Prerequisites All`), after PAC CLI.**
 However, you no longer have to install all 5 prerequisites when you only want
@@ -565,10 +571,13 @@ product, a new agent host, or an authentication session.
 | Claude Code | Runs the existing `claude mcp add --scope user --transport stdio copilot-studio -- npx -y @microsoft/copilot-studio-mcp@latest`, then checks the saved user definition in `%USERPROFILE%\.claude.json`. |
 | Copilot CLI or desktop app | Safely adds the user definition to `%USERPROFILE%\.copilot\mcp-config.json`. The desktop path does **not** require installing Copilot CLI. |
 
-Review the printed user-scope path and close that host before approving, to
-avoid concurrent configuration writes. Matching existing user definitions,
-including an equivalent name, are reused without changing tool restrictions or
-disabled settings. Conflicting definitions, pinned versions, duplicate keys,
+Review the printed user-scope path before approving, and avoid editing MCP
+settings in the host UI at the same time (for manual `Setup.cmd` runs, closing
+the host first avoids concurrent writes; for agent-guided Copilot desktop runs,
+the agent can run the approved command directly and then instruct the user to
+fully restart GitHub Copilot via **Windows Task Manager** > **End task** so the
+new server loads). Matching existing user definitions, including an equivalent
+name, are reused without changing tool restrictions or disabled settings. Conflicting definitions, pinned versions, duplicate keys,
 invalid JSON, unsupported encodings, and genuinely custom `COPILOT_HOME` /
 `CLAUDE_CONFIG_DIR` locations stop setup rather than being overwritten.
 An unset `COPILOT_HOME` or one explicitly equal to `%USERPROFILE%\.copilot`
@@ -707,16 +716,21 @@ technical six-field form followed by speculative installation consent:
   Let the user choose one or more, reuse saved connections, or enter another
   existing URL. Manual entry remains available with zero/partial results,
   errors, or an already configured machine.
-- **Tenant ID / Directory ID:** identifies the Microsoft organization that owns
-  the environment. It differs from both an Azure Subscription ID and a Power
-  Platform Environment ID. Offer help finding it via
-  [Microsoft's documented portal location](https://learn.microsoft.com/en-us/entra/fundamentals/how-to-find-tenant)
-  or, with permission, matching local profile metadata; confirm the candidate.
-  PPAC environment details may show **Organization ID** and **Environment ID**;
-  neither is the Tenant ID. Select the owning directory in Entra admin center
-  and open **Entra ID > Overview > Properties > Tenant ID**, or ask its admin.
-  Include this navigation in the question's own visible help text, not only in
-  a separate documentation link or after the user asks where to find it.
+- **Tenant ID / Directory ID (auto-detected, not asked up front):** do **not**
+  ask the user to hunt for a Tenant ID in Entra admin center before signing in—
+  `pac auth create --environment <url>` does not require `--tenant` for
+  interactive user sign-in, and **`pac auth who`** automatically returns the
+  exact `Tenant Id`, `Environment Id`, and `Organization Id` for quick
+  confirmation (and reuse in `az login --tenant ...` and `<alias>.json`). When
+  PAC is not used, detect it from an approved unauthenticated
+  `<environmentUrl>/api/data/v9.2/` `WWW-Authenticate` header or from
+  `az account show` after approved `az login --allow-no-subscriptions`. Only
+  fall back to manual Entra admin center lookup (**Entra ID > Overview >
+  Properties > Tenant ID**, or asking IT—see
+  [Microsoft's documented portal location](https://learn.microsoft.com/en-us/entra/fundamentals/how-to-find-tenant))
+  when automatic detection is unavailable or a guest directory is needed without
+  PAC. Reminder: **Organization ID** and **Environment ID** in PPAC are not the
+  Tenant ID, and neither is an Azure Subscription ID.
 - **Subscription ID:** identifies an Azure resource/billing subscription. It is
   not required for normal tenant-scoped Power Platform onboarding. Azure CLI
   selection alone is not a reason to require one.
