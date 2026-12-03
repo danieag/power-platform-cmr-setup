@@ -156,7 +156,7 @@ Use the following wording/help when a detail is missing:
 | Tenant ID | "What is the Tenant ID of the Microsoft organization you want to discover or connect to environments in? Find it in **Microsoft Entra admin center > Entra ID > Overview > Properties > Tenant ID**. Select the directory that owns those environments, then copy and paste that Tenant ID here." Explain that **tenant = Microsoft organization/directory** and Tenant ID (also called Directory ID) is its unique identifier, normally shown as a long value such as `11111111-2222-3333-4444-555555555555`. It is **not** an Azure Subscription ID, PPAC Environment ID, or Dataverse Organization ID. Offer help if the user cannot access it. |
 | Sign-in email | "Which work or school email address do you use to sign in to that Microsoft organization? For example, `alex@example.com`." Explain **UPN = sign-in username**, usually the work email address, but use the actual Microsoft sign-in name if their mailbox address differs. Never ask for a password. |
 | Connection nickname | "What short name would you like to give this saved connection? For example, `my-demo-environment`." Explain that this **alias** is a local label so the agent can find the right saved setup later; it does **not** create or rename a Power Platform environment. Use lowercase letters, digits and hyphens, start with a letter, and keep it at most 30 characters. Suggest an alias and ask for confirmation rather than making it look like an ID the user must find. |
-| Tools to connect | "Which tools would you like to connect?" Explain the selected choices: **PAC CLI** for Power Platform development/deployment; **Dataverse CLI** for Dataverse commands and its MCP proxy; **Azure CLI** for Azure-dependent plugin workflows; **Dataverse MCP** for Dataverse tools in chat; **Copilot Studio MCP** for Copilot Studio tools in chat. Do not silently select everything or label a choice "install via npm" before checking whether it is missing. |
+| Tools to connect | "Which tools would you like to connect?" Explain the selected choices: **PAC CLI** for Power Platform environment discovery, solutions, and deployment; **Azure CLI** for Azure-dependent plugin workflows; **Dataverse MCP** for Dataverse tables, schema, queries, and records directly in chat (on GitHub Copilot desktop/CLI/VS Code, connects directly over HTTP to `<environmentUrl>/api/mcp` with no separate Dataverse CLI install required); **Dataverse CLI** *(optional on Copilot; required for Claude Code MCP)* for headless `dataverse` commands, Python SDK cache sharing, or the stdio MCP proxy; **Copilot Studio MCP** for Copilot Studio tools in chat. Do not silently select everything or label a choice "install via npm" before checking whether it is missing. |
 | Sign-in method *(only when a new sign-in is needed)* | "How would you like to sign in to your Microsoft work account?" Offer **(1) Browser / Windows sign-in (OAuth — recommended):** opens your browser or Windows account picker so you can click your work account—works with corporate Conditional Access policies that block device codes; and **(2) Device code (`microsoft.com/devicelogin`):** displays a short one-time code to paste into a specific browser/Edge profile (useful if you juggle multiple tenant profiles and your organization permits device codes). Ask **once** right before the first needed CLI login (skip if existing sessions already work) and reuse that choice across `pac`, `dataverse`, and `az`. |
 
 **Tenant ID is not Subscription ID.** An Azure subscription organizes/bills
@@ -256,30 +256,36 @@ plugins are **actually installed** and gate each surface accordingly:
 |---|---|---|
 | **PAC CLI (`pac`)** | Check `pac` (`> 2.10.0`) from `-CheckOnly`. Needed by `model-apps`, `power-pages`, `pcf`, `power-apps-mobile-extension`, `mcp-apps`, and `dataverse`. | If intentionally omitted (for example `power-automate`, `process-intelligence`, `canvas-apps`, or `code-apps-preview`), **skip PAC** and use manual environment URL entry where needed; otherwise ask separate prerequisite install approval (`-Prerequisites "dotnet,pac"`). |
 | **Azure CLI (`az`)** | Check `az` from `-CheckOnly`. Needed by `model-apps`, `power-pages`, `power-automate`, `process-intelligence`, `pcf`, `mobile-app`, and `dataverse`. | Do **not** skip Azure CLI merely because `dataverse` was not selected! If `az` is installed and relevant to their chosen plugins, offer tenant-isolated Azure CLI sign-in (`AZURE_CONFIG_DIR`). If `az` is missing and needed, ask separate prerequisite install approval (`-Prerequisites "azure"`), or skip Azure CLI if unneeded. |
-| **Dataverse CLI (`@microsoft/dataverse`) & Dataverse MCP** | Check whether the **`dataverse` plugin** is installed in the chosen host (via CLI `plugin list --json`, read-only host plugin inspection, or user confirmation on `CopilotApp`/VS Code) **and** Node/npm is `[READY]`. | If the `dataverse` plugin is **not** installed: explain that Dataverse CLI and Dataverse MCP pair with the `dataverse` plugin, and let the user choose either **(A) skip Dataverse CLI & Dataverse MCP** (connecting only their installed PAC / Azure CLI tools) or **(B) install the `dataverse` plugin first** (plus Node/npm if missing, with separate approval). |
-| **Private binding record (`connections\<alias>.json`)** | No extra binary required. | **Always offer and save** (with approval) for every connected environment—even PAC+Azure or PAC-only setups without `dataverse`—so `AZURE_CONFIG_DIR` and profile names remain persistent across sessions! |
+| **Dataverse MCP** | Check whether the **`dataverse` plugin** is installed in the chosen host (via CLI `plugin list --json`, read-only host plugin inspection, or user confirmation on `CopilotApp`/VS Code). On **GitHub Copilot** (desktop, CLI, or VS Code), Direct HTTP MCP (`<environmentUrl>/api/mcp`) needs **no** `@microsoft/dataverse` npm CLI install. On **Claude Code**, Dataverse MCP requires the `@microsoft/dataverse` stdio proxy (and Node/npm `[READY]`). | If the `dataverse` plugin IS installed: proactively offer **Dataverse MCP** in the tools picker (defaulting to **Direct HTTP** on Copilot hosts, or **stdio proxy** on Claude Code). If the `dataverse` plugin is **not** installed: explain that Dataverse MCP pairs with the `dataverse` plugin, and let the user choose **(A) skip Dataverse MCP**, **(B) register Direct HTTP Dataverse MCP anyway** (on Copilot), or **(C) install the `dataverse` plugin first** (with separate approval). |
+| **Dataverse CLI (`@microsoft/dataverse`) *(optional on Copilot; required for Claude Code MCP)*** | Check only when the user explicitly selects **Dataverse CLI** / stdio proxy / Python SDK cache sharing, OR when configuring Dataverse MCP on **Claude Code** (which requires the stdio proxy and Node/npm `[READY]`). | **Do not force installing `@microsoft/dataverse` on GitHub Copilot** merely because the `dataverse` plugin or Dataverse MCP was chosen: Direct HTTP MCP + PAC covers most Dataverse workflows without requiring tenant admin consent for the separate Dataverse CLI app (`0c412cc3-0dd6-449b-987f-05b053db9457`), and an agent can offer installing `@microsoft/dataverse` later on demand if a specific task needs it. |
+| **Private binding record (`connections\<alias>.json`)** | No extra binary required. | **Always offer and save** (with approval) for every connected environment—even PAC+Azure, PAC+Direct HTTP MCP, or PAC-only setups without Dataverse CLI—so `environmentUrl`, `environmentId`, `pacProfile`, `AZURE_CONFIG_DIR`, and `mcpServers` remain persistent across sessions! |
 
-When the **`dataverse` plugin IS installed** (and Dataverse CLI/MCP was chosen),
-read its installed **`dv-overview`** and **`dv-connect`** MCP/auth references to
-follow its current `@microsoft/dataverse` CLI auth and stdio MCP proxy contract.
+When the **`dataverse` plugin IS installed** (and Dataverse MCP or Dataverse
+CLI was chosen), read its installed **`dv-overview`** and **`dv-connect`**
+MCP/auth references to follow its current endpoint and attribution contracts.
 Official source: [Microsoft Dataverse connection skill](https://github.com/microsoft/Dataverse-skills/blob/main/.github/plugins/dataverse/skills/dv-connect/SKILL.md).
 
-Use that specialist's supported profile/cache and proxy mechanisms; do not
-copy its auth helper or implement another MSAL/device-code protocol. Its broader
-`dv-connect` flow can propose Python/`pandas` installs, workspace `.env` files,
-SDK scaffolding, or tenant writes: do **only** the workstation subset approved
-here. Never write `.env` into the setup repository or install Python just to
-authenticate CLIs or register Dataverse MCP.
+Use that specialist's supported mechanisms; do not copy its auth helper or
+implement another MSAL/device-code protocol. Its broader `dv-connect` flow can
+propose `@microsoft/dataverse`, Python/`pandas` installs, workspace `.env`
+files, SDK scaffolding, or tenant writes: do **only** the workstation subset
+approved here (on GitHub Copilot, Direct HTTP Dataverse MCP does **not**
+require installing `@microsoft/dataverse` or Python). Never write `.env` into
+the setup repository or install Python just to authenticate CLIs or register
+Dataverse MCP.
 
-### Explain any additional Dataverse CLI installation
+### Explain any optional Dataverse CLI installation (only when selected or required for Claude Code)
 
-The three similarly named components are different:
+Skip this subsection completely when using **Direct HTTP Dataverse MCP** on
+GitHub Copilot without Dataverse CLI. Only when the user selects **Dataverse
+CLI** (or needs the stdio proxy on Claude Code) distinguish the three similarly
+named components:
 
 | Component | What the user may already have |
 |---|---|
 | Power Platform CLI (**PAC**, command `pac`) | Installed by Setup.cmd as a .NET global tool. It is not the separate `dataverse` command. |
-| **Dataverse plugin** | Agent instructions/tools installed through the optional plugin stage or app links. Selecting Dataverse in that stage does not by itself install the npm CLI. |
-| **Dataverse CLI**, command `dataverse` | The separate official npm package **`@microsoft/dataverse`**. It provides commands and the stdio MCP proxy used by this connection flow. It may already be installed from previous setup, so check first. |
+| **Dataverse plugin** | Agent instructions/tools installed through the optional plugin stage or app links. Selecting Dataverse in that stage does not by itself install the npm CLI, and on GitHub Copilot you can use **Direct HTTP Dataverse MCP** without installing the npm CLI. |
+| **Dataverse CLI**, command `dataverse` | The separate official npm package **`@microsoft/dataverse`**. It provides headless `dataverse` commands, shared MSAL cache for Python SDK scripts, and the stdio MCP proxy required by Claude Code. It uses its own Entra app (`0c412cc3-0dd6-449b-987f-05b053db9457`), which can require separate tenant admin consent. Check whether it is already installed before proposing it. |
 
 First check the local application command without attempting sign-in:
 
@@ -405,18 +411,24 @@ not require replacing old records with a combined credential store.
 
 Include **only** the surfaces and MCP servers actually connected to `<alias>`—do
 not pad `<alias>.json` with `null` placeholders, and do not rewrite working
-older records just to add optional keys. `mcpServers` is an **open
-`{ "<label>": "<host-mcp-server-id>" }` map** that supports any current or
-future MCP server linked to this environment (for example `"dataverse"`,
-`"flowagent"`, `"copilotStudio"`, `"canvas"`, `"powerPages"`, `"erp"`, or any
-custom MCP server). If the user also wants a preferred unmanaged solution
-remembered for this environment, add `"defaultSolution": "<SolutionUniqueName>"`
-only when chosen.
+older records just to add optional keys. For example, when using **Direct HTTP
+Dataverse MCP** on GitHub Copilot without Dataverse CLI, omit
+`"dataverseProfile"` and still save `"pacProfile"`, `"environmentUrl"`,
+`"environmentId"`, `"organizationId"`, `"tenantId"`, `"account"`,
+`"azureConfigDir"` (if Azure CLI is connected), and
+`"mcpServers": { "dataverse": "<host-mcp-server-id>" }` so
+`power-platform-router` routes the environment and its Dataverse MCP
+automatically. `mcpServers` is an **open `{ "<label>": "<host-mcp-server-id>" }`
+map** that supports any current or future MCP server linked to this environment
+(for example `"dataverse"`, `"flowagent"`, `"copilotStudio"`, `"canvas"`,
+`"powerPages"`, `"erp"`, or any custom MCP server). If the user also wants a
+preferred unmanaged solution remembered for this environment, add
+`"defaultSolution": "<SolutionUniqueName>"` only when chosen.
 
 When multiple environments are saved, map each environment's exact MCP server IDs:
-- Give per-environment stdio servers (such as Dataverse MCP `dataverse-<alias>`,
-  or multi-tenant FlowAgent `flowagent-<alias>` bound to `AZURE_CONFIG_DIR`)
-  distinct server IDs per environment.
+- Give per-environment servers (such as Dataverse MCP `dataverse-<alias>` over
+  Direct HTTP or stdio, or multi-tenant FlowAgent `flowagent-<alias>` bound to
+  `AZURE_CONFIG_DIR`) distinct server IDs per environment.
 - Shared stateful servers (such as `copilot-studio` or a shared same-tenant
   `flowagent`) persist sign-in across restarts while resetting their active
   environment per session; they can appear in multiple environments'
@@ -546,13 +558,18 @@ host/server's automatic browser launch cannot respect the intended account,
 pause for the user rather than completing sign-in under the wrong identity.
 Do not sign out an unrelated browser account or disable the Windows broker.
 
-### Dataverse CLI and PAC
+### PAC CLI and optional Dataverse CLI
+
+Run only the CLI commands for the tools actually selected for this connection:
+when using **Direct HTTP Dataverse MCP** on GitHub Copilot without Dataverse
+CLI, run only the `pac` commands below and skip all `dataverse` CLI commands.
 
 Inspect the existing profiles through the supported CLIs, not raw token files:
 
 ```powershell
-dataverse auth list
 pac auth list
+# Only when Dataverse CLI is selected / required (e.g. Claude Code stdio MCP):
+dataverse auth list
 ```
 
 Inspect only the needed fields and do not publish account listings. Reuse a
@@ -566,8 +583,9 @@ identity check first; pause if interactive renewal is required.
 For an existing match, select the recorded profile before using that CLI:
 
 ```powershell
-dataverse auth select --name $connection.dataverseProfile
 pac auth select --name $connection.pacProfile
+# Only when Dataverse CLI is selected:
+dataverse auth select --name $connection.dataverseProfile
 ```
 
 These are real tool-state changes: the user must approve switching, and other
@@ -577,12 +595,13 @@ and recheck identity immediately before later environment operations; never
 assume a prior chat's active profile is still selected.
 
 Only if a required profile is missing/expired and its sign-in is approved,
-use `dv-connect`'s current user-auth flow. By default (when the user chose
-interactive browser / Windows OAuth), run without `--deviceCode`:
+create the missing profile. By default (when the user chose interactive browser
+/ Windows OAuth), run without `--deviceCode`:
 
 ```powershell
-dataverse auth create --name $connection.alias --environment $connection.environmentUrl
 pac auth create --name $connection.alias --environment $connection.environmentUrl
+# Only when Dataverse CLI is selected (follow dv-connect's user-auth flow):
+dataverse auth create --name $connection.alias --environment $connection.environmentUrl
 ```
 
 Check name collisions before creating either profile. If the alias already
@@ -614,30 +633,80 @@ switch to interactive browser / Windows OAuth rather than retrying device code.
 A network failure is not a reason to log out working profiles or keep repeating
 sign-in.
 
-## 5. Register Dataverse MCP to reuse the supported session
+## 5. Register Dataverse MCP (Direct HTTP default on Copilot; stdio proxy optional / Claude Code)
 
-This skill's default is the official **Dataverse CLI stdio proxy** because it
-can reuse the CLI's supported MSAL cache. Direct HTTP MCP OAuth is a different
-authentication surface; do not promise it shares that cache or silently replace
-an existing working HTTP registration.
+Choose the official transport that matches the user's host and avoid forcing
+unnecessary CLI installs or extra Entra app consent:
 
-Use the installed official `@microsoft/dataverse` package, rather than fetching
-`@latest` every time the MCP process starts:
+### Option A — Direct HTTP Dataverse MCP *(recommended default for GitHub Copilot Desktop, CLI, and VS Code)*
+
+On **GitHub Copilot** hosts, register Microsoft's official remote Dataverse MCP
+endpoint (`<confirmed-environment-url>/api/mcp` for GA; only `/api/mcp_preview`
+when explicitly requested). This requires **no `@microsoft/dataverse` npm CLI
+installation** and no `dataverse auth create` sign-in:
+
+- Uses Microsoft's built-in **Microsoft GitHub Copilot** MCP client
+  (`aebc6443-996d-45c2-90f0-388ff96faa56`), which is already listed in Power
+  Platform admin center's Dataverse MCP allowed clients—avoiding separate
+  tenant admin consent for the Dataverse CLI app (`0c412cc3-0dd6-449b-987f-05b053db9457`).
+- Choose a per-environment server name (for example `dataverse-<alias>`).
+  Present the exact target URL and config entry for approval before editing:
+
+```json
+{
+  "mcpServers": {
+    "dataverse-<alias>": {
+      "type": "http",
+      "url": "<confirmed-environment-url>/api/mcp"
+    }
+  }
+}
+```
+
+- After saving and reloading the host, the user signs in directly via the
+  host's native OAuth flow (in GitHub Copilot desktop app: **Customize >
+  Installed > `dataverse-<alias>` > Sign in**; in VS Code: the server's
+  sign-in prompt). Do not tell Copilot desktop users to run CLI-only `/mcp auth`.
+- Direct HTTP MCP uses the host's own OAuth session rather than a local CLI
+  MSAL cache; do not promise it shares PAC's or Dataverse CLI's cache, and do
+  not silently replace an existing working stdio or HTTP registration.
+- **Environment prerequisite:** the target environment must have **Allow MCP
+  clients to interact with Dataverse MCP server** turned on and **Microsoft
+  GitHub Copilot** enabled in Power Platform admin center (**Environments >
+  Settings > Product > Features > Dataverse Model Context Protocol > Advanced
+  Settings**). If sign-in or calls fail with a missing consent/allowlist error,
+  report that exact admin prerequisite rather than trying to bypass it.
+
+### Option B — Dataverse CLI stdio proxy *(required for Claude Code; optional on Copilot)*
+
+Use the `@microsoft/dataverse` stdio proxy when the host is **Claude Code**
+(which requires stdio transport for Dataverse MCP), or when a Copilot user
+explicitly chose **Dataverse CLI** so MCP, headless `dataverse` commands, and
+Python SDK scripts share the CLI's MSAL cache (note: uses Entra app
+`0c412cc3-0dd6-449b-987f-05b053db9457`, which requires tenant admin consent and
+environment allowlisting).
+
+When using the stdio proxy, point to the installed official `@microsoft/dataverse`
+package rather than fetching `@latest` every time the MCP process starts:
 
 - Resolve `node.exe` and the installed package via the existing npm global
   location (`npm.cmd root --global`) and the `dataverse.cmd` command location.
   Confirm the package's identity and that the proxy entry point actually
   exists. Do not search arbitrary private host internals.
 - Read the installed `dv-connect` reference for the current proxy invocation
-  and required operation-context attribution. Follow its supported contract;
-  do not invent an OAuth client ID, token header, server URL, or attribution.
+  and required operation-context attribution (`DATAVERSE_OPERATION_CONTEXT`).
+  Follow its supported contract; do not invent an OAuth client ID, token
+  header, server URL, or attribution.
 - Present the actual absolute paths and exact target URL for approval. A launch
   shape is `node "<installed-dataverse.js>" mcp <confirmed-environment-url>`.
   This is a **host configuration**, not a command to leave running in a terminal.
+
+### Host registration rules (both HTTP and stdio)
+
 - Choose a per-environment server name (for example `dataverse-<alias>`).
   Check existing host user/project/plugin registrations for an equivalent
-  target. Reuse a match; stop on a conflicting source/URL or duplicate before
-  modifying anything. Do not force-enable disabled or managed entries.
+  target URL. Reuse a match; stop on a conflicting source/URL or duplicate
+  before modifying anything. Do not force-enable disabled or managed entries.
 - Register with the chosen host's documented mechanism. Copilot desktop/CLI
   supports user-scope `%USERPROFILE%\.copilot\mcp-config.json`; Claude Code uses
   its supported `claude mcp add --scope user --transport stdio ...` form.
@@ -667,8 +736,9 @@ background processes running in the tray; tell the user that if new `PATH`
 tools, `mcp-config.json` servers, or personal skills do not appear after
 reopening, they should open **Windows Task Manager** (`Ctrl+Shift+Esc`), choose
 **End task** on **GitHub Copilot**, reopen the app, and check **Customize >
-Installed** (under **Skills** / **Plugins**) to make sure the newly added skills
-and plugins are toggled **on**.
+Installed** (under **Skills** / **Plugins** / **MCP**) to make sure newly added
+skills/plugins are toggled **on** and, for Direct HTTP Dataverse MCP, click
+**Sign in** on `dataverse-<alias>`.
 For several approved targets, prepare their distinct definitions before one
 host reload where supported, rather than demanding a restart after every
 entry. Verify each named server against its own environment afterward.
@@ -720,22 +790,23 @@ or claim that Azure/Dataverse auth automatically covers every server.
 
 ## 7. Verify identity, persistence, and honest completion
 
-After the user has approved the **targeted read-only verification**, use
-the specialist's supported checks:
+After the user has approved the **targeted read-only verification**, run only
+the checks for the CLIs actually connected to this target:
 
 ```powershell
-dataverse auth who
-dataverse org who
 pac auth who
 pac env who --environment $connection.environmentUrl --json
+# Only when Dataverse CLI is connected:
+dataverse auth who
+dataverse org who
 ```
 
-Include the installed Dataverse plugin's required operation context for its
-network call. Compare account, tenant, exact URL, environment and organization
-IDs where each command exposes them; resolve missing identity fields through
-the specialist's documented read-only identity check, never by guessing.
-Use supported command help for older PAC versions (`org` is the documented
-alias for `env`); do not silently drop explicit target verification.
+Include the installed Dataverse plugin's required operation context when
+running `dataverse org who`. Compare account, tenant, exact URL, environment
+and organization IDs where each command exposes them; resolve missing identity
+fields through the specialist's documented read-only identity check, never by
+guessing. Use supported command help for older PAC versions (`org` is the
+documented alias for `env`); do not silently drop explicit target verification.
 An account/tenant/environment mismatch stops the workflow, not an automatic
 switch to a different target.
 
@@ -743,12 +814,14 @@ For Azure, `az account show` proves only selected metadata, not a live session.
 If approved, request a token for the confirmed resource using the supported CLI,
 with an output query restricted to expiry metadata (`--query expiresOn --output
 tsv`), so the token is never printed. This does not prove Dataverse permissions.
-Dataverse/PAC identity checks above establish their live environment access.
+PAC / Dataverse identity checks above establish their live environment access.
 
-Verify Dataverse MCP **through the selected host**, after restart if required.
+Verify Dataverse MCP **through the selected host**, after restart (and after
+the user completes host OAuth **Sign in** for Direct HTTP MCP) if required.
 Use one bounded read-only organization/identity request using the advertised
-tools, not customer records or an agent/workflow creation. Compare organization
-ID with the CLI-verified target. A registration listing alone is not "connected."
+tools (for example reading `organizationid` or `describe`), not customer records
+or an agent/workflow creation. Compare organization ID with the CLI-verified
+target. A registration listing alone is not "connected."
 For Copilot Studio, distinguish saved definition, running server, sign-in,
 environment connection, and credential persistence in its reported status.
 
@@ -770,8 +843,9 @@ Report a concise per-surface result for each target:
 | Surface | Report separately |
 |---|---|
 | Azure CLI | Not selected / missing / matching local metadata / live auth checked / renewal needed |
-| Dataverse CLI and PAC | Matching named profiles / live identity verified / blocked |
-| Dataverse MCP | Definition saved / host restart needed / live identity verified |
+| PAC CLI | Not selected / matching named profile / live identity verified / blocked |
+| Dataverse CLI *(optional)* | Not selected (on-demand) / matching named profile / live identity verified / blocked |
+| Dataverse MCP | Not selected / Direct HTTP or stdio definition saved / host restart or Sign in needed / live identity verified |
 | Copilot Studio MCP | Not selected / registered / signed in / connected to target / persistence reported |
 | Restart acceptance | Pending / verified in a new process and chat |
 
@@ -795,6 +869,8 @@ export protected caches to the host or enable plaintext caching to survive it.
 ## Current official contracts
 
 - [Dataverse connection flow](https://github.com/microsoft/Dataverse-skills/blob/main/.github/plugins/dataverse/skills/dv-connect/SKILL.md)
+- [Dataverse MCP with GitHub Copilot](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-mcp-vscode)
+- [Configure Dataverse MCP allowed clients](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-mcp-disable)
 - [PAC authentication profiles](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/auth)
 - [PAC Dataverse environment discovery](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/env#pac-env-list)
 - [Azure interactive authentication](https://learn.microsoft.com/en-us/cli/azure/authenticate-azure-cli-interactively)

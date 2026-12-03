@@ -778,22 +778,30 @@ session/cache reuse, not a promise that MFA or renewal never occurs.
 Sources: [PAC environment commands](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/env)
 and [PAC authentication profiles](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/auth).
 
-### Why an additional Dataverse package may be requested
+### Why an optional Dataverse CLI package may be requested
 
 The base installer installs **PAC CLI**, not the separate **Dataverse CLI**.
 The optional **Dataverse plugin** supplies agent capabilities and connection
-instructions, but installing it does not guarantee that the global npm package
-`@microsoft/dataverse` exists. The connection skill must inspect the command and,
-if needed, the installed global package metadata before proposing an install.
-An installed package with a missing PATH entry needs launcher discovery/restart
-guidance, not an automatic duplicate install.
+instructions, but on **GitHub Copilot** (desktop, CLI, and VS Code) you can
+register **Direct HTTP Dataverse MCP** (`<environmentUrl>/api/mcp`) using the
+built-in **Microsoft GitHub Copilot** client (`aebc6443-996d-45c2-90f0-388ff96faa56`)
+without installing `@microsoft/dataverse` or requesting separate tenant admin
+consent for the Dataverse CLI app (`0c412cc3-0dd6-449b-987f-05b053db9457`).
 
-If the package is actually missing and its CLI/MCP proxy is requested, explain
-what it adds, the actual configured npm install location and permissions, then
-ask separately to download/install it. Do not use the vague initial question
-"Approve installing @microsoft/dataverse globally via npm?" without that context.
-Here, "global" means available outside one project via npm's configured prefix;
-it does not mean access to every environment or a universal Microsoft login.
+The global npm package `@microsoft/dataverse` is needed only when configuring
+Dataverse MCP on **Claude Code** (which uses the stdio proxy), or when the user
+explicitly wants headless `dataverse` commands or shared CLI/Python MSAL cache
+reuse. Before proposing an install, the connection skill inspects the command
+and global package metadata; an installed package with a missing PATH entry
+needs launcher discovery/restart guidance, not an automatic duplicate install.
+
+If the package is actually missing and Dataverse CLI / stdio proxy is selected
+(or required for Claude Code), explain what it adds, the actual configured npm
+install location and permissions, then ask separately to download/install it.
+Do not use the vague initial question "Approve installing @microsoft/dataverse
+globally via npm?" without that context. Here, "global" means available outside
+one project via npm's configured prefix; it does not mean access to every
+environment or a universal Microsoft login.
 
 Older installed skill copies are not silently replaced by Setup.cmd. A user can
 ask the agent to follow the latest public skill for these clearer questions, or
@@ -806,8 +814,8 @@ The skill coordinates the existing tools, not a new authentication service:
 |---|---|
 | Azure CLI, when selected | Reuse an approved cache directory for the expected tenant/account, or create a dedicated local directory after approval. Scope `AZURE_CONFIG_DIR` for each process rather than changing the default account for every tool. |
 | PAC CLI | Reuse a matching named profile. It has its own authentication client/cache; an initial PAC sign-in may still be necessary. |
-| Dataverse CLI | Reuse a matching saved profile through the official Dataverse plugin's connection/authentication flow. The CLI is an additional package, not automatically installed merely by selecting the plugin. |
-| Dataverse MCP | Configure the installed official CLI stdio proxy to use supported cached authentication and an explicit environment URL. A direct HTTP MCP connection can have separate OAuth. |
+| Dataverse CLI *(optional on Copilot)* | Reuse a matching saved profile when explicitly selected or required for Claude Code's stdio proxy. Not required for Direct HTTP Dataverse MCP on GitHub Copilot. |
+| Dataverse MCP | On **GitHub Copilot** (desktop, CLI, VS Code), default to **Direct HTTP** (`<environmentUrl>/api/mcp`) using the host's native OAuth sign-in and Microsoft's built-in GitHub Copilot client (`aebc6443-...`). On **Claude Code** (or when explicitly chosen for shared CLI/Python cache reuse), configure the installed official `@microsoft/dataverse` stdio proxy with an explicit environment URL. |
 | Copilot Studio MCP, when selected | Reuse its registered server and supported sign-in flow. The current package documents OS-protected persistence across chats; verify the installed version and actual reported persistence. |
 
 The agent first confirms the exact account, tenant, environment URL and
