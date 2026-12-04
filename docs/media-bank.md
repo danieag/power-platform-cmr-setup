@@ -8,241 +8,154 @@ All tenant URLs, sign-in emails, Tenant/Environment/Organization GUIDs, and one-
 
 ---
 
-## Part 1 — End-to-End Agentic Flow (`docs/media-bank/01..41`)
+## Part 1 — End-to-End Agentic Flow (`docs/media-bank/01..23`)
 
-This 41-screenshot sequence captures the complete journey from opening the repository to verifying all **six** Power Platform tools (**Dataverse MCP**, **Dataverse CLI**, **PAC CLI**, **Azure CLI**, **Flow Agent MCP**, and **Copilot Studio MCP**) through `power-platform-router`.
+This curated 23-screenshot sequence reflects the **`v2.0.3`** onboarding flow—removing outdated prompts (such as upfront Tenant ID lookups, external PowerShell MCP commands, and device-code-only sign-ins) and showcasing interactive OAuth, auto-detected Tenant ID, Task Manager restart, and 5-surface verification (**PAC**, **Azure CLI**, **Dataverse MCP**, **Copilot Studio MCP**, and **FlowAgent MCP**) through `power-platform-router`.
 
-### Chapter 1: Getting the Repository & Starting the Session (`01–04`)
+### Chapter 1: Opening the Repository & Starting Setup (`01–04`)
 
 | # | Descriptive Name | File | Size | What It Shows |
 |---|---|---|---|---|
-| 01 | **GitHub Repository — Code Menu (Download ZIP or Open in Copilot)** | [`media-bank/01-github-repo-code-menu-download-or-open.png`](media-bank/01-github-repo-code-menu-download-or-open.png) | `1897×1363` | GitHub repository page with the green **Code** dropdown open, showing **Open in GitHub Copilot app** and **Download ZIP**. |
-| 02 | **Copilot Desktop App — New Session `+` Menu** | [`media-bank/02-copilot-app-new-session-add-menu.png`](media-bank/02-copilot-app-new-session-add-menu.png) | `1905×1279` | GitHub Copilot desktop app sidebar `+` menu showing **Add from GitHub**, **Add from URL**, and **Add local folder or repository**. |
-| 03 | **Copilot Desktop App — Search & Add Repository from GitHub** | [`media-bank/03-copilot-app-add-from-github-search.png`](media-bank/03-copilot-app-add-from-github-search.png) | `968×590` | Typing `danieag/po` into the Copilot app repository picker and selecting `danieag / power-platform-setup`. |
-| 04 | **Copilot Desktop App — Paste the One-Prompt Onboarding Request** | [`media-bank/04-copilot-app-paste-short-onboarding-prompt.png`](media-bank/04-copilot-app-paste-short-onboarding-prompt.png) | `1999×1054` | New `power-platform-setup` session with the short beginner setup prompt ready in the composer before sending. |
+| 01 | **Copilot Desktop App — New Session `+` Menu** | [`media-bank/01-copilot-app-new-session-add-menu.png`](media-bank/01-copilot-app-new-session-add-menu.png) | `1386×858` | GitHub Copilot desktop app sidebar `+` menu showing **Add from GitHub**, **Add from URL**, and **Add local folder or repository**. |
+| 02 | **Copilot Desktop App — Search & Select `power-platform-cmr-setup`** | [`media-bank/02-copilot-app-add-from-github-search.png`](media-bank/02-copilot-app-add-from-github-search.png) | `1384×839` | Selecting `danieag / power-platform-cmr-setup` from the GitHub repository picker. |
+| 03 | **Copilot Desktop App — Send Short Start Prompt** | [`media-bank/03-copilot-app-new-session-start-setup.png`](media-bank/03-copilot-app-new-session-start-setup.png) | `1387×837` | New session in `power-platform-cmr-setup` with the short `start setup` prompt in the composer. |
+| 04 | **Copilot Desktop App — Trust Repository Prompt** | [`media-bank/04-copilot-app-trust-repository-prompt.png`](media-bank/04-copilot-app-trust-repository-prompt.png) | `1195×239` | Prompt to trust `power-platform-cmr-setup` so the workspace setup skill loads automatically. |
 
 <details>
 <summary>Preview Chapter 1 screenshots (01–04)</summary>
 
-#### 01 — GitHub Repository — Code Menu (Download ZIP or Open in Copilot)
-![GitHub Repository Code Menu](media-bank/01-github-repo-code-menu-download-or-open.png)
+#### 01 — Copilot Desktop App — New Session `+` Menu
+![Copilot Desktop App New Session Menu](media-bank/01-copilot-app-new-session-add-menu.png)
 
-#### 02 — Copilot Desktop App — New Session `+` Menu
-![Copilot Desktop App New Session Menu](media-bank/02-copilot-app-new-session-add-menu.png)
+#### 02 — Copilot Desktop App — Search & Select `power-platform-cmr-setup`
+![Copilot Desktop App Add from GitHub Search](media-bank/02-copilot-app-add-from-github-search.png)
 
-#### 03 — Copilot Desktop App — Search & Add Repository from GitHub
-![Copilot Desktop App Add from GitHub Search](media-bank/03-copilot-app-add-from-github-search.png)
+#### 03 — Copilot Desktop App — Send Short Start Prompt
+![Copilot Desktop App New Session Start Setup](media-bank/03-copilot-app-new-session-start-setup.png)
 
-#### 04 — Copilot Desktop App — Paste the One-Prompt Onboarding Request
-![Copilot Desktop App Paste Short Onboarding Prompt](media-bank/04-copilot-app-paste-short-onboarding-prompt.png)
+#### 04 — Copilot Desktop App — Trust Repository Prompt
+![Copilot Desktop App Trust Repository Prompt](media-bank/04-copilot-app-trust-repository-prompt.png)
 
 </details>
 
 ---
 
-### Chapter 2: Choosing App, Multi-Select Workloads & Selective Prerequisites (`05–08`)
+### Chapter 2: Choosing Workloads, Prerequisites, Marketplace & Plugins (`05–12`)
 
 | # | Descriptive Name | File | Size | What It Shows |
 |---|---|---|---|---|
-| 05 | **Workspace Setup Skill Auto-Loaded — Choose Target App** | [`media-bank/05-setup-skill-loaded-choose-target-app.png`](media-bank/05-setup-skill-loaded-choose-target-app.png) | `1262×1296` | `power-platform-setup` loads automatically, reads `SKILL.md`, `AGENTS.md`, `README.md`, and `Setup.ps1`, and asks which app to configure. |
-| 06 | **Multi-Workload Picker — Select Multiple Plugins at Once (`1,2,3,5`)** | [`media-bank/06-select-multiple-power-platform-workloads.png`](media-bank/06-select-multiple-power-platform-workloads.png) | `1188×680` | Numbered 1–11 Power Platform catalog where the user enters `1,2,3,5` (Model-driven, Canvas, Code apps, Power Automate) in one reply. |
-| 07 | **Selective Prerequisite Plan — Install Only Missing PAC & Azure CLI** | [`media-bank/07-approve-installing-only-missing-pac-and-azure-cli.png`](media-bank/07-approve-installing-only-missing-pac-and-azure-cli.png) | `1172×492` | Preflight detects Git, Node.js/npm, and .NET 10 SDK already ready, asking approval to install **only** the missing PAC CLI and Azure CLI. |
-| 08 | **Prerequisites Installed — Approve Marketplace & Selected Plugins** | [`media-bank/08-prerequisites-ready-approve-marketplace-and-plugins.png`](media-bank/08-prerequisites-ready-approve-marketplace-and-plugins.png) | `1184×450` | PAC CLI and Azure CLI installation complete; agent asks separate approval before opening marketplace and plugin prompts one at a time. |
+| 05 | **Multi-Workload Picker — Select Power Platform Workloads (`1–11`)** | [`media-bank/05-select-multiple-power-platform-workloads.png`](media-bank/05-select-multiple-power-platform-workloads.png) | `1187×997` | Numbered 1–11 Power Platform catalog, target app selection (`GitHub Copilot desktop app`), and optional Copilot Studio connection tools (`Yes`). |
+| 06 | **Offline Prerequisite Check Ready & Approve Marketplace + Plugins** | [`media-bank/06-prerequisites-ready-approve-marketplace-and-plugins.png`](media-bank/06-prerequisites-ready-approve-marketplace-and-plugins.png) | `1205×797` | Offline `-CheckOnly` confirming Git, Node.js, .NET, PAC, and Azure CLI are ready and asking separate approval before opening marketplace/plugin prompts. |
+| 07 | **Copilot App — Allow Official Marketplace Modal (`ghapp://`)** | [`media-bank/07-copilot-app-allow-marketplace-modal.png`](media-bank/07-copilot-app-allow-marketplace-modal.png) | `1386×838` | Native `Add plugin marketplace?` dialog (`microsoft/power-platform-skills`) opened inside the Copilot app while the agent pauses at the wait gate. |
+| 08 | **Manage Marketplaces — `power-platform-skills` Added (11 Plugins)** | [`media-bank/08-copilot-app-marketplace-added-confirmed.png`](media-bank/08-copilot-app-marketplace-added-confirmed.png) | `866×624` | Confirmation inside **Manage marketplaces** that `power-platform-skills` (11 plugins) is added. |
+| 09 | **Marketplace Wait Gate — Confirm `Added successfully`** | [`media-bank/09-copilot-app-marketplace-wait-gate-confirm.png`](media-bank/09-copilot-app-marketplace-wait-gate-confirm.png) | `1387×837` | Agent wait gate confirming marketplace installation before launching individual plugin prompts. |
+| 10 | **Install Plugin Allow Modal (`model-apps@power-platform-skills`, 1 of 5)** | [`media-bank/10-copilot-app-install-plugin-allow-modal.png`](media-bank/10-copilot-app-install-plugin-allow-modal.png) | `1241×822` | Native `Install plugin?` (`Allow`) dialog for the first selected plugin with its `(1 of 5)` confirmation card behind it. |
+| 11 | **Install Plugin Confirmation Dialog (`Install`)** | [`media-bank/11-copilot-app-install-plugin-confirm-dialog.png`](media-bank/11-copilot-app-install-plugin-confirm-dialog.png) | `721×407` | Clicking **Install** in Copilot's plugin confirmation dialog (`model-apps@power-platform-skills`). |
+| 12 | **Sequential Plugin Confirmation Log (`1 of 5` → `2 of 5`)** | [`media-bank/12-sequential-plugin-confirmation-log.png`](media-bank/12-sequential-plugin-confirmation-log.png) | `1163×1117` | Chat transcript demonstrating one-at-a-time plugin confirmation before offering personal skills or connection setup. |
 
 <details>
-<summary>Preview Chapter 2 screenshots (05–08)</summary>
+<summary>Preview Chapter 2 screenshots (05–12)</summary>
 
-#### 05 — Workspace Setup Skill Auto-Loaded — Choose Target App
-![Setup Skill Loaded Choose Target App](media-bank/05-setup-skill-loaded-choose-target-app.png)
+#### 05 — Multi-Workload Picker — Select Power Platform Workloads (`1–11`)
+![Select Multiple Power Platform Workloads](media-bank/05-select-multiple-power-platform-workloads.png)
 
-#### 06 — Multi-Workload Picker — Select Multiple Plugins at Once
-![Select Multiple Power Platform Workloads](media-bank/06-select-multiple-power-platform-workloads.png)
+#### 06 — Offline Prerequisite Check Ready & Approve Marketplace + Plugins
+![Prerequisites Ready Approve Marketplace and Plugins](media-bank/06-prerequisites-ready-approve-marketplace-and-plugins.png)
 
-#### 07 — Selective Prerequisite Plan — Install Only Missing PAC & Azure CLI
-![Approve Installing Only Missing PAC and Azure CLI](media-bank/07-approve-installing-only-missing-pac-and-azure-cli.png)
+#### 07 — Copilot App — Allow Official Marketplace Modal (`ghapp://`)
+![Copilot App Allow Marketplace Modal](media-bank/07-copilot-app-allow-marketplace-modal.png)
 
-#### 08 — Prerequisites Installed — Approve Marketplace & Selected Plugins
-![Prerequisites Ready Approve Marketplace and Plugins](media-bank/08-prerequisites-ready-approve-marketplace-and-plugins.png)
+#### 08 — Manage Marketplaces — `power-platform-skills` Added (11 Plugins)
+![Copilot App Marketplace Added Confirmed](media-bank/08-copilot-app-marketplace-added-confirmed.png)
+
+#### 09 — Marketplace Wait Gate — Confirm `Added successfully`
+![Copilot App Marketplace Wait Gate Confirm](media-bank/09-copilot-app-marketplace-wait-gate-confirm.png)
+
+#### 10 — Install Plugin Allow Modal (`model-apps@power-platform-skills`, 1 of 5)
+![Copilot App Install Plugin Allow Modal](media-bank/10-copilot-app-install-plugin-allow-modal.png)
+
+#### 11 — Install Plugin Confirmation Dialog (`Install`)
+![Copilot App Install Plugin Confirm Dialog](media-bank/11-copilot-app-install-plugin-confirm-dialog.png)
+
+#### 12 — Sequential Plugin Confirmation Log (`1 of 5` → `2 of 5`)
+![Sequential Plugin Confirmation Log](media-bank/12-sequential-plugin-confirmation-log.png)
 
 </details>
 
 ---
 
-### Chapter 3: Marketplace, Step-by-Step Plugins, Personal Skills & Toggling Skills On (`09–16`)
+### Chapter 3: Task Manager Restart & Verifying Installed MCPs & Skills (`13–15`)
 
-> **Important restart note:** Closing the GitHub Copilot desktop window (`X`) can leave background processes running. Open **Windows Task Manager** (`Ctrl+Shift+Esc`), click **End task** on **GitHub Copilot**, reopen the app, and check **Customize > Installed > Skills** (`#15`) to ensure personal and plugin skills are switched **on**.
+> **Important restart step:** Closing the GitHub Copilot desktop window (`X`) can leave background processes running in the tray. Press **`Ctrl+Shift+Esc`** to open **Windows Task Manager**, select **GitHub Copilot**, click **End task** (`#13`), reopen the app, and confirm MCP servers (`#14`) and personal/plugin skills (`#15`) appear and are toggled **on**.
 
 | # | Descriptive Name | File | Size | What It Shows |
 |---|---|---|---|---|
-| 09 | **Copilot App — Allow Official Marketplace Modal + Agent Wait Gate** | [`media-bank/09-copilot-app-allow-marketplace-modal-and-wait-gate.png`](media-bank/09-copilot-app-allow-marketplace-modal-and-wait-gate.png) | `1226×924` | Native `Add plugin marketplace?` dialog (`microsoft/power-platform-skills`) opened via `ghapp://` while the agent waits for confirmation below. |
-| 10 | **Copilot App — Install `model-apps` Plugin Modal** | [`media-bank/10-copilot-app-install-model-apps-plugin-modal.png`](media-bank/10-copilot-app-install-model-apps-plugin-modal.png) | `1241×931` | After marketplace confirmation, the agent triggers `model-apps@power-platform-skills` and waits for user confirmation. |
-| 11 | **Copilot App — Install `canvas-apps` Plugin Modal** | [`media-bank/11-copilot-app-install-canvas-apps-plugin-modal.png`](media-bank/11-copilot-app-install-canvas-apps-plugin-modal.png) | `1228×930` | Next sequential `ghapp://` modal for `canvas-apps@power-platform-skills` with its corresponding wait prompt. |
-| 12 | **All Selected Plugins Confirmed — Offer Guided Environment Connection** | [`media-bank/12-all-selected-plugins-confirmed-offer-connection.png`](media-bank/12-all-selected-plugins-confirmed-offer-connection.png) | `1190×438` | Only after all 4 chosen plugins are confirmed installed does the agent ask whether to guide environment connection setup. |
-| 13 | **Approve Installing Personal `power-platform-connect` & `power-platform-router` Skills** | [`media-bank/13-approve-personal-connect-and-router-skills.png`](media-bank/13-approve-personal-connect-and-router-skills.png) | `1169×422` | Approval card explaining and installing both personal helper skills into `~/.copilot/skills/` before reopening Copilot. |
-| 14 | **Sequential 4-Plugin Confirmation Log & Reopen Resume Prompt** | [`media-bank/14-four-plugin-confirmation-log-and-reopen-handoff.png`](media-bank/14-four-plugin-confirmation-log-and-reopen-handoff.png) | `1159×1053` | Chat transcript showing one-by-one confirmation of Model-driven, Canvas, Code apps, and Power Automate plugins plus the copyable resume prompt. |
-| 15 | **Copilot `Customize > Installed > Skills` — Toggle Personal & Plugin Skills On** | [`media-bank/15-copilot-customize-installed-enable-skills-toggles.png`](media-bank/15-copilot-customize-installed-enable-skills-toggles.png) | `2000×1358` | **Customize > Installed** showing `~/.copilot/skills` (`power-platform-connect`, `power-platform-router`) and plugin skill toggles so users can switch skills **on**. |
-| 16 | **Reopen Copilot (End Task in Task Manager if Needed) & Send Resume Prompt** | [`media-bank/16-reopen-copilot-and-paste-connection-resume-prompt.png`](media-bank/16-reopen-copilot-and-paste-connection-resume-prompt.png) | `1215×744` | Sending the PII-free resume prompt after fully closing and reopening the GitHub Copilot desktop app. |
+| 13 | **Windows Task Manager — End Task on Background `GitHub Copilot`** | [`media-bank/13-windows-task-manager-end-task-copilot.png`](media-bank/13-windows-task-manager-end-task-copilot.png) | `1140×860` | Windows Task Manager showing `GitHub Copilot` still running under Background processes after closing the window, ready for **End task**. |
+| 14 | **Customize → Installed → MCP Servers (5 Loaded)** | [`media-bank/14-copilot-customize-installed-mcp-servers.png`](media-bank/14-copilot-customize-installed-mcp-servers.png) | `1385×547` | **Customize > Installed > MCP Servers** after reopening, confirming `copilot-studio`, `Playwright`, `canvas-authoring`, `flowagent`, and `microsoft-learn` are loaded. |
+| 15 | **Customize → Installed → Skills (Personal & Plugin Toggles)** | [`media-bank/15-copilot-customize-installed-skills-toggles.png`](media-bank/15-copilot-customize-installed-skills-toggles.png) | `1387×773` | **Customize > Installed > Skills** showing `~/.copilot/skills` (`power-platform-connect`, `power-platform-router`) and all installed Power Platform plugin skill groups toggled **on**. |
 
 <details>
-<summary>Preview Chapter 3 screenshots (09–16)</summary>
+<summary>Preview Chapter 3 screenshots (13–15)</summary>
 
-#### 09 — Copilot App — Allow Official Marketplace Modal + Agent Wait Gate
-![Allow Marketplace Modal and Wait Gate](media-bank/09-copilot-app-allow-marketplace-modal-and-wait-gate.png)
+#### 13 — Windows Task Manager — End Task on Background `GitHub Copilot`
+![Windows Task Manager End Task Copilot](media-bank/13-windows-task-manager-end-task-copilot.png)
 
-#### 10 — Copilot App — Install `model-apps` Plugin Modal
-![Install model-apps Plugin Modal](media-bank/10-copilot-app-install-model-apps-plugin-modal.png)
+#### 14 — Customize → Installed → MCP Servers (5 Loaded)
+![Copilot Customize Installed MCP Servers](media-bank/14-copilot-customize-installed-mcp-servers.png)
 
-#### 11 — Copilot App — Install `canvas-apps` Plugin Modal
-![Install canvas-apps Plugin Modal](media-bank/11-copilot-app-install-canvas-apps-plugin-modal.png)
-
-#### 12 — All Selected Plugins Confirmed — Offer Guided Environment Connection
-![All Selected Plugins Confirmed Offer Connection](media-bank/12-all-selected-plugins-confirmed-offer-connection.png)
-
-#### 13 — Approve Installing Personal `power-platform-connect` & `power-platform-router` Skills
-![Approve Personal Connect and Router Skills](media-bank/13-approve-personal-connect-and-router-skills.png)
-
-#### 14 — Sequential 4-Plugin Confirmation Log & Reopen Resume Prompt
-![Four Plugin Confirmation Log and Reopen Handoff](media-bank/14-four-plugin-confirmation-log-and-reopen-handoff.png)
-
-#### 15 — Copilot `Customize > Installed > Skills` — Toggle Personal & Plugin Skills On
-![Copilot Customize Installed Enable Skills Toggles](media-bank/15-copilot-customize-installed-enable-skills-toggles.png)
-
-#### 16 — Reopen Copilot & Send Resume Prompt
-![Reopen Copilot and Paste Connection Resume Prompt](media-bank/16-reopen-copilot-and-paste-connection-resume-prompt.png)
+#### 15 — Customize → Installed → Skills (Personal & Plugin Toggles)
+![Copilot Customize Installed Skills Toggles](media-bank/15-copilot-customize-installed-skills-toggles.png)
 
 </details>
 
 ---
 
-### Chapter 4: Connecting PAC, Dataverse Plugin/CLI/MCP, Azure CLI & Saving the Registry Record (`17–33`)
+### Chapter 4: Connecting Your Environment — Interactive OAuth & Auto-Detected Tenant ID (`16–21`)
 
 | # | Descriptive Name | File | Size | What It Shows |
 |---|---|---|---|---|
-| 17 | **Connect Step 1 — Choose Environment Discovery, Saved Connection, or Manual URL** | [`media-bank/17-connect-choose-discovery-saved-or-manual-url.png`](media-bank/17-connect-choose-discovery-saved-or-manual-url.png) | `1174×407` | Entry question offering PAC environment discovery, reusing a saved connection, or entering an existing environment URL. |
-| 18 | **Connect Step 2 — Enter Work or School Sign-In Email (UPN)** | [`media-bank/18-connect-enter-work-or-school-signin-email.png`](media-bank/18-connect-enter-work-or-school-signin-email.png) | `1182×306` | Plain-language prompt asking for the user's Microsoft Entra sign-in username with a fictional example (`alex@example.com`). |
-| 19 | **Connect Step 3 — Enter Microsoft Entra Tenant ID (with Navigation Path)** | [`media-bank/19-connect-enter-microsoft-entra-tenant-id.png`](media-bank/19-connect-enter-microsoft-entra-tenant-id.png) | `1166×382` | Prompt explaining where to find **Tenant ID** in Microsoft Entra admin center and distinguishing it from Subscription/Environment/Org IDs. |
-| 20 | **Connect Step 4 — Approve Read-Only Local PAC & Registry Metadata Check** | [`media-bank/20-connect-approve-local-pac-and-registry-inspection.png`](media-bank/20-connect-approve-local-pac-and-registry-inspection.png) | `1175×443` | Permission card before inspecting local `pac auth list` profiles and saved connection bindings (account & Tenant ID redacted). |
-| 21 | **Connect Step 5 — Enter Initial Environment URL for PAC Sign-In** | [`media-bank/21-connect-enter-initial-environment-url-context.png`](media-bank/21-connect-enter-initial-environment-url-context.png) | `1181×430` | When no local PAC profile exists yet, prompt asking for one existing Dataverse URL (`https://yourorg.crm4.dynamics.com`) with PPAC instructions. |
-| 22 | **Connect Step 6 — Confirm Account, Tenant & Environment Before PAC Sign-In** | [`media-bank/22-connect-approve-pac-profile-and-device-code-signin.png`](media-bank/22-connect-approve-pac-profile-and-device-code-signin.png) | `1191×602` | Explicit confirmation of account, Tenant ID, and environment URL (all redacted) before running `pac auth create`. |
-| 23 | **Connect Step 7 — PAC Device-Code Output & Sign-In Confirmation** | [`media-bank/23-connect-pac-device-code-output-and-signin-confirm.png`](media-bank/23-connect-pac-device-code-output-and-signin-confirm.png) | `1188×1052` | Running `pac auth create --deviceCode` showing the terminal code output above and confirmation question below *(updated skill now puts **`**CODE**`** + `[Sign in to your account](https://login.microsoftonline.com/common/oauth2/deviceauth)` directly in the question)*. |
-| 24 | **Connect Step 8 — PAC Signed In: Offer Live Discovery (`pac env list`) or Direct URL** | [`media-bank/24-connect-pac-signed-in-offer-environment-discovery.png`](media-bank/24-connect-pac-signed-in-offer-environment-discovery.png) | `1198×550` | PAC sign-in verified; user can run read-only `pac env list` discovery across their tenant or proceed directly with the supplied URL. |
-| 25 | **Connect Step 9 — Select Tools to Connect & Option to Add Dataverse Plugin** | [`media-bank/25-connect-select-surfaces-and-optional-dataverse-plugin.png`](media-bank/25-connect-select-surfaces-and-optional-dataverse-plugin.png) | `1190×582` | Capability-gated picker offering PAC + Azure CLI, PAC only, or adding the `dataverse` plugin first to enable Dataverse CLI & MCP. |
-| 26 | **Connect Step 10 — Dataverse CLI Detected (`1.0.88`): Propose Connection Nickname** | [`media-bank/26-connect-dataverse-cli-detected-propose-nickname.png`](media-bank/26-connect-dataverse-cli-detected-propose-nickname.png) | `1189×425` | Reuses existing global `@microsoft/dataverse` installation without reinstalling and asks whether to use the suggested nickname or pick another. |
-| 27 | **Connect Step 11 — Choose Custom Connection Nickname (`demo-env`)** | [`media-bank/27-connect-enter-custom-demo-env-nickname.png`](media-bank/27-connect-enter-custom-demo-env-nickname.png) | `1170×306` | Entering `demo-env` as the local registry alias. |
-| 28 | **Connect Step 12 — Approve Registering `dataverse-demo-env` in `mcp-config.json`** | [`media-bank/28-connect-approve-dataverse-mcp-config-entry.png`](media-bank/28-connect-approve-dataverse-mcp-config-entry.png) | `1173×705` | Shows exact `node.exe` + `dataverse.js mcp <environment-url>` stdio definition before saving to `.copilot\mcp-config.json`. |
-| 29 | **Connect Step 13 — Approve Saving Private `connections\demo-env.json` Record** | [`media-bank/29-connect-approve-saving-private-demo-env-json.png`](media-bank/29-connect-approve-saving-private-demo-env-json.png) | `1207×507` | Confirmation card before writing the token-free `demo-env.json` binding record under `%LOCALAPPDATA%\PowerPlatformSetup\connections\`. |
-| 30 | **Connect Step 14 — Approve Fresh-Process PAC, Dataverse CLI & Azure Token Check** | [`media-bank/30-connect-approve-fresh-process-cli-and-azure-checks.png`](media-bank/30-connect-approve-fresh-process-cli-and-azure-checks.png) | `1177×489` | Bounded read-only verification in a fresh process (checking Azure token expiry timestamp without printing any token). |
-| 31 | **Connect Step 15 — Fresh-Process CLI Checks Passed: Approve Post-Reload MCP Check** | [`media-bank/31-connect-cli-checks-passed-approve-mcp-verify-after-reload.png`](media-bank/31-connect-cli-checks-passed-approve-mcp-verify-after-reload.png) | `1181×480` | Confirms PAC, Dataverse CLI, and Azure CLI all passed in a fresh process and asks permission for post-reload MCP verification. |
-| 32 | **Connect Step 16 — Pre-Reload Handoff Prompt for Dataverse MCP** | [`media-bank/32-connect-saved-reopen-copilot-for-mcp-verification.png`](media-bank/32-connect-saved-reopen-copilot-for-mcp-verification.png) | `1139×252` | Short resume prompt instructing the user to fully close and reopen Copilot so `dataverse-demo-env` loads. |
-| 33 | **Connect Step 17 — Post-Reload Dataverse MCP Live Identity Verified** | [`media-bank/33-connect-post-reload-dataverse-mcp-verified.png`](media-bank/33-connect-post-reload-dataverse-mcp-verified.png) | `1148×466` | After reopening Copilot, `dataverse-demo-env` returns the matching organization ID with zero new sign-in prompts. |
+| 16 | **Connect Step 1 — Copilot Studio Verified & Choose Environment Route** | [`media-bank/16-connect-choose-environment-route.png`](media-bank/16-connect-choose-environment-route.png) | `1187×1136` | Post-restart confirmation that `copilot-studio` is visible and prompt to discover environments via PAC, reuse saved connections, or enter an existing URL. |
+| 17 | **Connect Step 2 — Enter Environment URL & Work Sign-In Email (No Tenant ID Prompt)** | [`media-bank/17-connect-enter-url-and-signin-email.png`](media-bank/17-connect-enter-url-and-signin-email.png) | `1184×830` | Plain-language URL and work email prompts—no upfront Microsoft Entra Tenant ID lookup required (URL and email redacted). |
+| 18 | **Connect Step 3 — Approve Read-Only Local Connection Inspection** | [`media-bank/18-connect-approve-local-inspection.png`](media-bank/18-connect-approve-local-inspection.png) | `1191×690` | Explicit permission gate before inspecting local PAC profiles and saved connection records (URL and email redacted). |
+| 19 | **Connect Step 4 — Choose Local Connection Nickname** | [`media-bank/19-connect-choose-connection-nickname.png`](media-bank/19-connect-choose-connection-nickname.png) | `1222×502` | Entering a short local alias (`demo-env`) so `power-platform-router` can reuse this environment in future chats (suggested subdomain and nickname redacted). |
+| 20 | **Connect Step 5 — Choose Sign-In Method (Interactive OAuth Recommended vs Device Code)** | [`media-bank/20-connect-choose-oauth-or-device-code.png`](media-bank/20-connect-choose-oauth-or-device-code.png) | `1188×352` | Choosing **browser / Windows sign-in (Recommended)** (compatible with Conditional Access policies that block device codes) or **device code**. |
+| 21 | **Connect Step 6 — Confirm Auto-Detected Tenant ID & Environment Identity** | [`media-bank/21-connect-pac-oauth-auto-detected-tenant-confirm.png`](media-bank/21-connect-pac-oauth-auto-detected-tenant-confirm.png) | `1177×655` | After PAC interactive OAuth completes, `pac auth who` automatically supplies the Tenant ID and account for quick confirmation before Azure CLI / MCP setup (URL, email, Tenant ID, and profile redacted). |
 
 <details>
-<summary>Preview Chapter 4 screenshots (17–33)</summary>
+<summary>Preview Chapter 4 screenshots (16–21)</summary>
 
-#### 17 — Choose Environment Discovery, Saved Connection, or Manual URL
-![Choose Discovery Saved or Manual URL](media-bank/17-connect-choose-discovery-saved-or-manual-url.png)
+#### 16 — Connect Step 1 — Copilot Studio Verified & Choose Environment Route
+![Connect Choose Environment Route](media-bank/16-connect-choose-environment-route.png)
 
-#### 18 — Enter Work or School Sign-In Email (UPN)
-![Enter Sign-In Email](media-bank/18-connect-enter-work-or-school-signin-email.png)
+#### 17 — Connect Step 2 — Enter Environment URL & Work Sign-In Email
+![Connect Enter URL and Sign-In Email](media-bank/17-connect-enter-url-and-signin-email.png)
 
-#### 19 — Enter Microsoft Entra Tenant ID
-![Enter Entra Tenant ID](media-bank/19-connect-enter-microsoft-entra-tenant-id.png)
+#### 18 — Connect Step 3 — Approve Read-Only Local Connection Inspection
+![Connect Approve Local Inspection](media-bank/18-connect-approve-local-inspection.png)
 
-#### 20 — Approve Read-Only Local PAC & Registry Metadata Check
-![Approve Local PAC and Registry Inspection](media-bank/20-connect-approve-local-pac-and-registry-inspection.png)
+#### 19 — Connect Step 4 — Choose Local Connection Nickname
+![Connect Choose Connection Nickname](media-bank/19-connect-choose-connection-nickname.png)
 
-#### 21 — Enter Initial Environment URL for PAC Sign-In
-![Enter Initial Environment URL Context](media-bank/21-connect-enter-initial-environment-url-context.png)
+#### 20 — Connect Step 5 — Choose Sign-In Method (OAuth vs Device Code)
+![Connect Choose OAuth or Device Code](media-bank/20-connect-choose-oauth-or-device-code.png)
 
-#### 22 — Confirm Account, Tenant & Environment Before PAC Sign-In
-![Approve PAC Profile and Device Code Sign-In](media-bank/22-connect-approve-pac-profile-and-device-code-signin.png)
-
-#### 23 — PAC Device-Code Output & Sign-In Confirmation
-![PAC Device Code Output and Sign-In Confirm](media-bank/23-connect-pac-device-code-output-and-signin-confirm.png)
-
-#### 24 — PAC Signed In: Offer Live Discovery (`pac env list`) or Direct URL
-![PAC Signed In Offer Discovery](media-bank/24-connect-pac-signed-in-offer-environment-discovery.png)
-
-#### 25 — Select Tools to Connect & Option to Add Dataverse Plugin
-![Select Surfaces and Optional Dataverse Plugin](media-bank/25-connect-select-surfaces-and-optional-dataverse-plugin.png)
-
-#### 26 — Dataverse CLI Detected: Propose Connection Nickname
-![Dataverse CLI Detected Propose Nickname](media-bank/26-connect-dataverse-cli-detected-propose-nickname.png)
-
-#### 27 — Choose Custom Connection Nickname (`demo-env`)
-![Enter Custom demo-env Nickname](media-bank/27-connect-enter-custom-demo-env-nickname.png)
-
-#### 28 — Approve Registering `dataverse-demo-env` in `mcp-config.json`
-![Approve Dataverse MCP Config Entry](media-bank/28-connect-approve-dataverse-mcp-config-entry.png)
-
-#### 29 — Approve Saving Private `connections\demo-env.json` Record
-![Approve Saving Private demo-env JSON](media-bank/29-connect-approve-saving-private-demo-env-json.png)
-
-#### 30 — Approve Fresh-Process PAC, Dataverse CLI & Azure Token Check
-![Approve Fresh-Process CLI and Azure Checks](media-bank/30-connect-approve-fresh-process-cli-and-azure-checks.png)
-
-#### 31 — Fresh-Process CLI Checks Passed: Approve Post-Reload MCP Check
-![CLI Checks Passed Approve MCP Verify After Reload](media-bank/31-connect-cli-checks-passed-approve-mcp-verify-after-reload.png)
-
-#### 32 — Pre-Reload Handoff Prompt for Dataverse MCP
-![Saved Reopen Copilot for MCP Verification](media-bank/32-connect-saved-reopen-copilot-for-mcp-verification.png)
-
-#### 33 — Post-Reload Dataverse MCP Live Identity Verified
-![Post-Reload Dataverse MCP Verified](media-bank/33-connect-post-reload-dataverse-mcp-verified.png)
+#### 21 — Connect Step 6 — Confirm Auto-Detected Tenant ID & Environment Identity
+![Connect PAC OAuth Auto-Detected Tenant Confirm](media-bank/21-connect-pac-oauth-auto-detected-tenant-confirm.png)
 
 </details>
 
 ---
 
-### Chapter 5: Linking FlowAgent MCP & Copilot Studio MCP to the Registry (`34–40`)
-
-> **Intended FlowAgent workflow:** Set up Power Automate (`flowagent`) in the normal way first (`#34`); once visible, `power-platform-connect` / `power-platform-router` checks `whoami` (`#35–#36`) and asks to link `"flowagent": "flowagent"` into `<alias>.json`'s `mcpServers` map (`#37`).
+### Chapter 5: Final End-to-End Verification & Completed Setup Summary (`22–23`)
 
 | # | Descriptive Name | File | Size | What It Shows |
 |---|---|---|---|---|
-| 34 | **FlowAgent Step 1 — Install Power Automate Plugin in the Normal Way** | [`media-bank/34-flowagent-install-power-automate-plugin-normally.png`](media-bank/34-flowagent-install-power-automate-plugin-normally.png) | `1151×721` | Checking prerequisites and opening the `power-automate` plugin install modal in the Copilot app. |
-| 35 | **FlowAgent Step 2 — `flowagent` MCP Visible (~60 Tools): Approve `whoami` Check** | [`media-bank/35-flowagent-mcp-detected-approve-readonly-whoami-check.png`](media-bank/35-flowagent-mcp-detected-approve-readonly-whoami-check.png) | `1188×905` | Agent detects `flowagent` MCP and asks approval for read-only `whoami` and `get_current_env` before linking it to the registry. |
-| 36 | **FlowAgent Step 3 — Identity Matched to Saved Azure Profile: Offer Registry Link** | [`media-bank/36-flowagent-identity-matched-offer-registry-link.png`](media-bank/36-flowagent-identity-matched-offer-registry-link.png) | `1136×1076` | `flowagent` reuses the Azure CLI login matching the saved account/tenant; agent asks to add `"flowagent": "flowagent"` to `mcpServers`. |
-| 37 | **FlowAgent Step 4 — Saved `"flowagent"` into Connection Registry JSON** | [`media-bank/37-flowagent-linked-in-connection-registry-json.png`](media-bank/37-flowagent-linked-in-connection-registry-json.png) | `1126×390` | Confirmation that `mcpServers` now maps both `"dataverse"` and `"flowagent"`, with active environment set per session at runtime. |
-| 38 | **Copilot Studio MCP Step 1 — Approve Registration via External PowerShell While Closed** | [`media-bank/38-copilot-studio-mcp-approve-registration-while-closed.png`](media-bank/38-copilot-studio-mcp-approve-registration-while-closed.png) | `1180×484` | Safely registering `npx -y @microsoft/copilot-studio-mcp@latest` while Copilot is closed so `mcp-config.json` is never overwritten concurrently. |
-| 39 | **Copilot Studio MCP Step 2 — Verified Signed-In Status & Auto-Offer Registry Link** | [`media-bank/39-copilot-studio-mcp-verified-offer-registry-link.png`](media-bank/39-copilot-studio-mcp-verified-offer-registry-link.png) | `1193×1220` | After reopening, `copilot_studio_status` confirms persisted credentials matching `demo-env` and offers to add `"copilotStudio": "copilot-studio"`. |
-| 40 | **Copilot Studio MCP Step 3 — Linked in `demo-env.json` Summary** | [`media-bank/40-copilot-studio-mcp-linked-in-registry-summary.png`](media-bank/40-copilot-studio-mcp-linked-in-registry-summary.png) | `1082×157` | Confirmation that `demo-env.json` now maps Copilot Studio MCP alongside Dataverse with persisted credentials. |
+| 22 | **`power-platform-router` — All 5 Surfaces Verified Against Saved Connection** | [`media-bank/22-router-verified-all-five-surfaces.png`](media-bank/22-router-verified-all-five-surfaces.png) | `984×687` | Running the single verification prompt through `power-platform-router` and confirming live access across **PAC**, **Azure CLI**, **Dataverse MCP**, **Copilot Studio MCP**, and **FlowAgent MCP** in one summary table (connection alias redacted). |
+| 23 | **Completed Power Platform Setup Summary (All 5 Prerequisites, Plugins, Skills & MCPs)** | [`media-bank/23-setup-completed-all-five-surfaces-verified.png`](media-bank/23-setup-completed-all-five-surfaces-verified.png) | `992×747` | Complete end-state recap showing all five prerequisites ready, five plugins installed, both personal skills installed, Dataverse CLI + Copilot Studio MCP configured, and all five live surfaces verified (connection alias redacted). |
 
-<details>
-<summary>Preview Chapter 5 screenshots (34–40)</summary>
+![power-platform-router All Five Surfaces Verified](media-bank/22-router-verified-all-five-surfaces.png)
 
-#### 34 — FlowAgent Step 1 — Install Power Automate Plugin in the Normal Way
-![FlowAgent Install Power Automate Plugin Normally](media-bank/34-flowagent-install-power-automate-plugin-normally.png)
-
-#### 35 — FlowAgent Step 2 — `flowagent` MCP Visible: Approve `whoami` Check
-![FlowAgent MCP Detected Approve Read-Only Check](media-bank/35-flowagent-mcp-detected-approve-readonly-whoami-check.png)
-
-#### 36 — FlowAgent Step 3 — Identity Matched: Offer Registry Link
-![FlowAgent Identity Matched Offer Registry Link](media-bank/36-flowagent-identity-matched-offer-registry-link.png)
-
-#### 37 — FlowAgent Step 4 — Saved `"flowagent"` into Connection Registry JSON
-![FlowAgent Linked in Connection Registry JSON](media-bank/37-flowagent-linked-in-connection-registry-json.png)
-
-#### 38 — Copilot Studio MCP Step 1 — Approve Registration While Closed
-![Copilot Studio MCP Approve Registration While Closed](media-bank/38-copilot-studio-mcp-approve-registration-while-closed.png)
-
-#### 39 — Copilot Studio MCP Step 2 — Verified Status & Auto-Offer Registry Link
-![Copilot Studio MCP Verified Offer Registry Link](media-bank/39-copilot-studio-mcp-verified-offer-registry-link.png)
-
-#### 40 — Copilot Studio MCP Step 3 — Linked in `demo-env.json` Summary
-![Copilot Studio MCP Linked in Registry Summary](media-bank/40-copilot-studio-mcp-linked-in-registry-summary.png)
-
-</details>
-
----
-
-### Chapter 6: Final End-to-End Verification with `power-platform-router` (`41`)
-
-| # | Descriptive Name | File | Size | What It Shows |
-|---|---|---|---|---|
-| 41 | **`power-platform-router` — All 6 CLIs & MCPs Verified Against `demo-env`** | [`media-bank/41-router-skill-all-six-clis-and-mcps-verified.png`](media-bank/41-router-skill-all-six-clis-and-mcps-verified.png) | `1168×1115` | Loading `power-platform-router` from `%LOCALAPPDATA%\PowerPlatformSetup\connections\demo-env.json` and verifying live access across **Dataverse MCP**, **Dataverse CLI**, **PAC CLI**, **Azure CLI**, **Flow Agent MCP**, and **Copilot Studio MCP** in one table. |
-
-![power-platform-router All Six Tools Verified](media-bank/41-router-skill-all-six-clis-and-mcps-verified.png)
+![Completed Power Platform Setup Summary](media-bank/23-setup-completed-all-five-surfaces-verified.png)
 
 ---
 

@@ -41,21 +41,25 @@ Or name what you want directly in plain English:
 **Full step-by-step screenshots:** see the **[Visual Walkthrough & Media Bank](docs/media-bank.md)** *(screenshots are viewable on GitHub and excluded from `.zip` downloads so the download stays tiny)*.
 
 <details>
-<summary>Preview screenshots: attach folder, select multiple workloads, and confirm marketplace</summary>
+<summary>Preview screenshots: attach repository, select multiple workloads, confirm marketplace, and verified end result</summary>
 
-Attach the setup folder or repository and send the short prompt:
+Attach the setup repository and send the short prompt:
 
-![Copilot menu option to add a folder or repository](docs/media-bank/02-copilot-app-new-session-add-menu.png)
+![Copilot menu option to add a GitHub repository or local folder](docs/media-bank/01-copilot-app-new-session-add-menu.png)
 
-![GitHub Copilot desktop app with the short setup prompt in the composer](docs/media-bank/04-copilot-app-paste-short-onboarding-prompt.png)
+![GitHub Copilot desktop app with the short setup prompt in the composer](docs/media-bank/03-copilot-app-new-session-start-setup.png)
 
-Pick one or multiple workloads at once (for example `1,2,3,5`):
+Pick one or multiple Power Platform workloads at once:
 
-![Multi-workload selection prompt with 1,2,3,5 entered](docs/media-bank/06-select-multiple-power-platform-workloads.png)
+![Multi-workload selection prompt showing the numbered 1–11 Power Platform catalog](docs/media-bank/05-select-multiple-power-platform-workloads.png)
 
 On the GitHub Copilot desktop app, Setup opens the native `Add plugin marketplace?` dialog directly inside the app (`Allow` -> `Add`), waits for your confirmation, and then opens each selected plugin's install prompt one by one before offering environment connection:
 
-![Copilot desktop app Add plugin marketplace confirmation dialog](docs/media-bank/09-copilot-app-allow-marketplace-modal-and-wait-gate.png)
+![Copilot desktop app Add plugin marketplace confirmation dialog](docs/media-bank/07-copilot-app-allow-marketplace-modal.png)
+
+At the end of guided setup and environment connection, every selected prerequisite, plugin, personal skill, and MCP server is verified together:
+
+![Completed Power Platform setup summary showing all five prerequisites, plugins, personal skills, and verified PAC, Azure CLI, Dataverse MCP, Copilot Studio MCP, and FlowAgent MCP](docs/media-bank/23-setup-completed-all-five-surfaces-verified.png)
 
 </details>
 
@@ -206,7 +210,7 @@ Once your plugins are installed, `power-platform-connect` guides persistent sign
 - **Maps per-environment MCP servers:** records which Dataverse MCP, Power Automate FlowAgent MCP, and Copilot Studio MCP server belongs to each saved environment.
 - **Automatic routing in future projects (`power-platform-router`):** when installed into your personal skills folder (`SKILL` stage or `-ConnectionSkillHost`), future chats, Projects (like Code Apps or Model Apps), and child sessions read your saved `<alias>.json` records automatically—asking you to confirm **Environment X and Solution Y** instead of re-asking for Environment URLs, Environment IDs, Tenant IDs, or sign-in emails.
 
-**See Chapters 4–6 of the [Visual Walkthrough & Media Bank](docs/media-bank.md)** for full screenshots of PAC/Dataverse/Azure connection setup, FlowAgent & Copilot Studio MCP linking, and 6-tool router verification.
+**See Chapters 3–5 of the [Visual Walkthrough & Media Bank](docs/media-bank.md)** for curated, up-to-date screenshots of Task Manager restart, interactive OAuth sign-in, auto-detected Tenant ID, and 5-surface router verification.
 
 ---
 
